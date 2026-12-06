@@ -1,0 +1,11 @@
+torch
+torchvision
+ultralytics
+pycocotools
+opencv-python
+numpy
+pandas
+pyarrow
+pillow
+matplotlib
+jupyter
