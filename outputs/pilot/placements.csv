@@ -1,0 +1,25 @@
+object_id,scene_condition,scene_type,scene_image_id,x,y,method,reference,scale_ratio,host_overlap
+refrigerator_1,congruent,kitchen,458663,408,137,scale rule,chair,1.36,0.067
+refrigerator_1,incongruent,bathroom,241602,348,182,scale rule,toilet,0.934,0.0
+refrigerator_2,congruent,kitchen,522007,220,281,scale rule,oven,0.7,0.0
+refrigerator_2,incongruent,street,430073,140,211,scale rule,person,0.778,0.273
+oven_1,congruent,kitchen,168593,368,314,scale rule,refrigerator,0.765,0.231
+oven_1,incongruent,bedroom,41872,472,283,scale rule,chair,1.035,0.0
+oven_2,congruent,kitchen,329219,400,149,scale rule,person,1.14,0.0
+oven_2,incongruent,street,426166,352,204,scale rule,bicycle,1.394,0.0
+toilet_1,congruent,bathroom,383443,266,313,manual,manual,,0.0
+toilet_1,incongruent,kitchen,445658,388,287,scale rule,oven,0.796,0.0
+toilet_2,congruent,bathroom,164637,296,395,manual,manual,,0.0
+toilet_2,incongruent,street,441468,68,386,scale rule,fire hydrant,0.917,0.0
+tv_1,congruent,living room,215259,176,329,scale rule,person,1.21,0.697
+tv_1,incongruent,bathroom,102644,160,300,scale rule,toilet,1.046,0.011
+tv_2,congruent,bedroom,1993,156,317,scale rule,chair,1.097,0.71
+tv_2,incongruent,street,189226,532,294,scale rule,fire hydrant,0.713,0.0
+fire_hydrant_1,congruent,street,402774,316,407,scale rule,person,1.051,0.0
+fire_hydrant_1,incongruent,kitchen,40471,176,392,scale rule,oven,1.155,0.0
+fire_hydrant_2,congruent,street,174482,8,206,scale rule,bicycle,0.77,0.0
+fire_hydrant_2,incongruent,living room,543581,84,117,scale rule,couch,1.232,0.11
+motorcycle_1,congruent,street,453584,4,75,scale rule,bench,1.04,0.219
+motorcycle_1,incongruent,living room,326082,180,177,scale rule,couch,1.213,0.33
+motorcycle_2,congruent,street,394510,4,152,scale rule,person,1.138,0.248
+motorcycle_2,incongruent,kitchen,407614,32,242,scale rule,refrigerator,1.095,0.019

@@ -136,11 +136,13 @@ Candidate categories with their usable counts at 96 px, before the check by eye:
 
 Clock and cup are lower priority. Their links to a scene are weaker: clocks are common on streets, and cups appear wherever people eat.
 
+Stop sign and parking meter fail rule 3. Their masks cover only the sign or meter head, without a pole, and at 96 px or more they are close-ups that fit no incongruent scene at their own pixel size. Motorcycle takes the stop sign's place as the second street category (14 usable objects at 96 px). For the pilot, an object must also take up at most 60% of its image's width and height, so it leaves room to be placed in a new scene; under that rule fire hydrant has only 6 objects, so the full set needs a looser limit for it.
+
 ### Scenes
 
 The scene pool is kitchen, bathroom, living room, bedroom and street. Every scene type in the pool is congruent for at least one category and incongruent for at least one other. Congruent and incongruent hosts are therefore drawn from the same set of scene types, and differences in clutter, brightness or style between scene types are balanced across conditions.
 
-Draft assignment for six candidate categories (the audit sets the final one):
+Assignment used in the pilot (`SCENE_TABLE` in `src/pipeline.py`):
 
 | Category | Congruent | Incongruent |
 | --- | --- | --- |
@@ -149,18 +151,22 @@ Draft assignment for six candidate categories (the audit sets the final one):
 | toilet | bathroom | kitchen, street |
 | tv | living room, bedroom | bathroom, street |
 | fire hydrant | street | kitchen, living room |
-| stop sign | street | living room, bedroom |
+| motorcycle | street | living room, kitchen |
 
 Each object gets one congruent host and one incongruent host. A category's objects alternate between its two incongruent scene types.
 
-Caption-confirmed hosts per scene type (at least 2 captions agree): kitchen 123, bathroom 155, living room 82, bedroom 19, street 424. Any image size works, since the host is resized to the source photo.
+Caption-confirmed hosts per scene type (at least 2 captions agree, one scene type only): kitchen 121, bathroom 155, living room 80, bedroom 19, street 424. Any image size works, since the host is resized to the source photo.
 
 A host:
 
 - doesn't contain the target category;
-- has a spot where the object can stand at its own pixel size in a plausible position, such as on the floor, a counter or the sidewalk, chosen by eye;
-- leaves the pasted object off other annotated objects, except the surface it rests on;
-- is used at most once per category.
+- is a color photo, with the same orientation (landscape or portrait) as the object's source photo;
+- is caption-confirmed for exactly one scene type of the pool, so open-plan kitchen and living rooms are left out;
+- has a spot where the object can stand at its own pixel size in a plausible position (see the placement rule below);
+- leaves the pasted object off other annotated objects as far as possible;
+- is used once in the whole set.
+
+**Placement rule.** The object is never resized, so its fixed pixel size must be a plausible real size in the host. Host objects of known real height give the host's scale and its ground line: a standing person (1.7 m), chair (0.9 m), couch, bench, car, bicycle, motorcycle, refrigerator, oven, toilet or fire hydrant. A host qualifies when the object's implied real height there is within ×0.7–1.4 of its category's typical height (refrigerator 1.75 m, oven 0.9 m, toilet 0.75 m, fire hydrant 0.75 m, tv 0.5 m, motorcycle 1.1 m). The object then stands on the ground line of the best-matching reference, at the horizontal position that overlaps annotated host objects least. Every pilot category stands on the floor or ground; TVs too, since a TV raised to stand height with no stand under it looks like it floats. From each object's qualifying hosts, the final host is picked by eye. Where no host qualifies, the position is set by hand: in the pilot, toilets in bathrooms, because a bathroom without a toilet rarely contains a reference object.
 
 For every paste, we record the brightness and contrast of a ring of host pixels around the object. This lets us check that congruent and incongruent placements are comparable.
 
@@ -188,11 +194,14 @@ The IoU of 0.5 and the score threshold of 0.25 are fixed now. The threshold curv
 ### Analysis
 
 - The unit is the source object. Every comparison is made within an object, so differences between objects cancel.
+- An object is excluded if either model gets its class wrong in the original photo, so both models are analyzed on the same objects. The number excluded is reported.
 - For each model and hypothesis, compute the number in the "How it's measured" column of the research-questions table for each object, using log-odds target scores, then average over objects. Report a 95% bootstrap interval from 10,000 resamples of source objects.
 - With about 48 objects, the H3 interval will be wide. H3 is reported as an estimate with its interval.
 - The same three measures are repeated on the correct-class rate. Failures are broken down into missed and misclassified, with the wrong classes listed.
+- **Scene match of wrong labels.** For each misclassification in an incongruent version, check whether the wrong class belongs to the host's scene type or to the object's home scene type. For example, a refrigerator on a street could be called "truck" (street) or "oven" (kitchen). A class belongs to a scene type if it is annotated in at least 10% of that type's caption-confirmed images. More host-scene labels than home-scene labels means the scene pulled the label toward itself, the most direct evidence of context use.
 - The original and the congruent, blended version are compared to show the cost of pasting alone.
 - Exploratory: object size, local background contrast and rated edit quality as moderators.
+- **Every measure is about the one target object.** COCO's standard metric, mAP, is not used, because it scores every object in the image, including those in the host scene. A host with hard-to-detect objects would lower mAP even if the target object were detected exactly as well.
 
 ### Ratings
 
@@ -209,13 +218,15 @@ The choices are stored as small CSV files in Git, and a notebook renders the ima
 | Step | Notebook | Writes |
 | --- | --- | --- |
 | 1. Audit categories and scenes | `01_data_audit` | Counts |
-| 2. Choose objects and hosts | `02_build_set` | `objects.csv`, `scenes.csv` |
-| 3. Choose positions by eye | `02_build_set` | `placements.csv` |
-| 4. Render the five versions | `02_build_set` | Images, `manifest.csv` |
-| 5. Run both detectors | `03_inference` | `detections.csv`, package versions |
+| 2. Choose objects and hosts | `02_data_creation` | `objects.csv`, `scenes.csv` |
+| 3. Choose positions (scale rule, checked by eye) | `02_data_creation` | `placements.csv` |
+| 4. Render the five versions | `02_data_creation` | Images, `manifest.csv` |
+| 5. Run both detectors | `03_inference` | `detections.csv`, `versions.json` |
 | 6. Apply the prediction rule | `03_inference` | `predictions.csv` |
 | 7. Rate images | `04_ratings` | `ratings.csv` |
-| 8. Analyze | `05_analysis` | Figures and tables |
+| 8. Analyze | `05_analysis` | `results_h1_h3.csv`, figures |
+
+Each run writes to its own folder, `outputs/<run>/` (`outputs/pilot/` for the pilot); every notebook has a `RUN` setting at the top. Rendered images are kept out of Git and can be rebuilt by running `02_data_creation`.
 
 There are two gates:
 
@@ -261,7 +272,7 @@ Setup fixes:
 | --- | --- |
 | `objects.csv` | object\_id, ann\_id, source\_image\_id, category, img\_w, img\_h, box\_x1, box\_y1, box\_x2, box\_y2 |
 | `scenes.csv` | scene\_image\_id, scene\_type, captions\_agree, width, height |
-| `placements.csv` | object\_id, scene\_condition, scene\_image\_id, x, y |
+| `placements.csv` | object\_id, scene\_condition, scene\_type, scene\_image\_id, x, y, method, reference, scale\_ratio, host\_overlap |
 | `manifest.csv` | image\_id, file, object\_id, source\_image\_id, scene\_image\_id, scene\_type, scene\_condition, paste\_condition, category, box\_x1, box\_y1, box\_x2, box\_y2, bg\_luminance, bg\_contrast |
 | `detections.csv` | image\_id, model, class\_name, score, x1, y1, x2, y2 |
 | `predictions.csv` | image\_id, model, target\_score, target\_logodds, pred\_class, pred\_score, pred\_iou, outcome |
@@ -292,12 +303,12 @@ Only the presentation and report dates are fixed.
 | Question | How to answer it | Needed by |
 | --- | --- | --- |
 | Which 6 categories? | Apply the three category rules to the candidates; check masks by eye | Dec 11, 2026 |
-| Minimum object size: 96 or 64 px? | See whether the pasted pilot objects of at least 96 px stay near a score of 1.0 in every condition | Dec 11, 2026 |
-| Erosion and feather widths? | Both teammates rate the pilot pastes | Dec 11, 2026 |
-| Final congruent and incongruent scene table? | Start from the draft; every scene type must be congruent for one category and incongruent for another | Dec 11, 2026 |
-| Drop objects a model misses in their original photo? | Decide before the full run; if they are dropped, report how many | Dec 11, 2026 |
-| Who takes which lane? | Agree together | Dec 10, 2026 |
-| What must the presentation cover? | Read the assignment brief | Dec 10, 2026 |
+| Minimum object size: 96 or 64 px? | don't worry for now, will work on later if need | Dec 11, 2026 |
+| Erosion and feather widths? | one teammate rates the pilot images by eye and proposes changes before continuing with the pipeline | Dec 11, 2026 |
+| Final congruent and incongruent scene table? | whatever is already in the outline looks great :) | Dec 11, 2026 |
+| Drop objects a model misses in their original photo? | we can't measure the baseline then, so ignore those objects yep | Dec 11, 2026 |
+| Who takes which lane? | claude :) | Dec 10, 2026 |
+| What must the presentation cover? | preliminary results of our pipeline without some minor refinements. We should see some congruent vs incongruent results. | Dec 10, 2026 |
 
 ## Risks
 
@@ -310,6 +321,7 @@ Only the presentation and report dates are fixed.
 | Odd or mislabeled annotations: both models read two baseline clocks as a dining table, a cup or a bowl | Check every object by eye; run both detectors on the originals before the freeze |
 | Hard and blended pastes look the same, so H2 cannot be tested | Both teammates rate the pilot before the full set is built |
 | Bedroom has only 19 caption-confirmed hosts | Use it sparingly or replace it in the scene table |
+| Few hosts pass the placement rule for some pairs: TVs in living rooms and bedrooms (most already contain a TV, 2 hosts per pilot object) and toilets in bathrooms (none) | Place those by hand, as the pilot does for toilets; for the full set, consider swapping the TV's congruent scene or placing TVs by hand |
 | Raters know the study design | Hide condition IDs, randomize order, report agreement and partial blinding |
 | About 48 objects give wide intervals, especially for H3 | Bootstrap by source object; report estimates with intervals |
 

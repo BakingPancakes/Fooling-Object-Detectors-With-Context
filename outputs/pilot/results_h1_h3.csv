@@ -1,0 +1,9 @@
+model,measure,objects,estimate,ci_low,ci_high,objects_negative
+Faster R-CNN,H1 scene,12,-0.058,-0.783,0.668,7
+Faster R-CNN,H2 paste,12,0.176,0.023,0.341,3
+Faster R-CNN,H3 interaction,12,-0.077,-0.366,0.148,6
+Faster R-CNN,paste cost,12,-0.945,-1.786,-0.153,10
+YOLO26m,H1 scene,12,0.111,-0.282,0.493,4
+YOLO26m,H2 paste,12,1.232,0.824,1.728,0
+YOLO26m,H3 interaction,12,0.264,-0.316,0.893,6
+YOLO26m,paste cost,12,-0.776,-1.355,-0.262,8

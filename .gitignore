@@ -1,2 +1,4 @@
 data/
 notebooks/*.pt
+outputs/*/images/
+__pycache__/
