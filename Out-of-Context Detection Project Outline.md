@@ -72,7 +72,7 @@ Each source object appears in five versions: its original photo, plus a 2 × 2 o
 
 The 2 × 2 tests H1–H3. The original is the reference point: comparing it with the congruent, blended version shows the cost of pasting alone.
 
-The working target is 6 categories × 8 objects × 5 versions = 240 images, 192 of them pasted. The audit and the pilot set the final numbers.
+The working target is 6 obejct categories × 8 instances of each object × 5 versions = 240 images, 192 of them pasted. The audit and the pilot set the final numbers.
 
 ### How the design fits COCO
 
