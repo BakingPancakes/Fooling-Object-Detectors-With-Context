@@ -52,7 +52,7 @@ These three numbers are computed for every object, then averaged over all object
 | Secondary measures | If the object is incorrectly classified, we care whether the object was misclassified or missed entirely |
 | Held fixed | The object's pixels: one eroded mask, one pixel size and one image size across all five versions |
 | Scene manipulation | Scene type only. Position and size are always plausible. Congruent and incongruent hosts come from one shared pool of scene types |
-| Paste manipulation | Hard (binary edge) and blended (feathered edge) on the same mask. Poisson blending and diffusion editing are not used, since both change the object's pixels |
+| Paste manipulation | Hard (binary edge) and blended (edge feathered outward into the host) on the same eroded mask. Poisson blending and diffusion editing are not used, since both change the object's pixels |
 | Categories | Movable objects with a clear home scene and at least two plausible incongruent scene types |
 | Ratings | Each teammate rates every image for edit quality and scene congruity. Used as manipulation checks and for a fixed exclusion rule |
 | Data | COCO val2017 images, instance annotations and captions |
@@ -175,9 +175,11 @@ For every paste, we record the brightness and contrast of a ring of host pixels 
 1. Fill the object's polygon mask and erode it by 2 px. This one mask is used in all four pasted versions, and its tight box is the target box.
 2. Resize the host to cover the source photo's width × height, then center-crop it to exactly that size.
 3. Place the object at the chosen position without scaling it.
-4. **Hard paste:** object pixels replace host pixels inside the mask (binary alpha).
-5. **Blended paste:** alpha rises from 0 at the mask edge to 1 at 3 px inside the mask (distance transform). The edge mixes into the host; the interior is identical to the hard paste.
+4. **Hard paste:** object pixels replace host pixels inside the eroded mask (binary alpha).
+5. **Blended paste:** identical to the hard paste inside the eroded mask. The 2 px band that erosion removed is added back with an outward feather: alpha falls by 1/3 per pixel of distance from the eroded mask (about 0.67, then 0.33), only where the original annotation is. The object is the same in both pastes; only the boundary differs, a sharp cut versus a soft fade into the host.
 6. Save all five versions as PNG, including the original decoded from its JPEG.
+
+The feather points outward because an inward feather (alpha rising from 0 at the mask edge to 1 inside it) fades the object's own outer pixels into the host. That removes object evidence as well as the boundary. In the first pilot, an inward feather scored lower than the hard paste for every object, which tests "less object" rather than "a worse edge". The trade-off of the outward feather is that the band can hold a faint rim of the source background where the annotation polygon is loose, at no more than 2/3 opacity.
 
 The 2 px erosion and 3 px feather are proposals, fixed after both teammates rate the pilot.
 

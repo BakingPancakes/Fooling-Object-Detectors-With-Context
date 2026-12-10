@@ -21,7 +21,7 @@ from pycocotools import mask as mask_utils
 # Study settings (see "Out-of-Context Detection Project Outline.md")
 # ---------------------------------------------------------------------------
 EROSION_PX = 2          # mask erosion before pasting
-FEATHER_PX = 3          # blended paste: alpha ramps 0 -> 1 over this many px inside the mask
+FEATHER_PX = EROSION_PX + 1   # blended paste: alpha falls 1 -> 0 over this many px outside the eroded mask
 SCORE_FLOOR = 0.001     # keep every box at or above this score
 MAX_DET = 300           # boxes per image
 IOU_MATCH = 0.5         # a box is "at the object" if IoU with the target box >= this
@@ -180,13 +180,24 @@ def scene_hosts(coco: Coco, min_agree: int = 2) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 @dataclass
 class Cutout:
-    rgb: np.ndarray      # (h, w, 3) crop of the source photo
+    rgb: np.ndarray      # (h, w, 3) crop of the source photo to the eroded mask's tight box
     mask: np.ndarray     # (h, w) uint8, eroded mask, 1 = object
     box: tuple           # (x1, y1, x2, y2) of the eroded mask in the source photo, x2/y2 exclusive
+    pad_rgb: np.ndarray  # the same crop padded by FEATHER_PX on each side (less at the photo border)
+    outer: np.ndarray    # the original (un-eroded) mask in the padded crop
+    offset: tuple        # (ox, oy): where the tight box starts inside the padded crop
 
     @property
     def size(self) -> tuple:
-        return self.mask.shape[1], self.mask.shape[0]   # (w, h)
+        """(w, h) of the eroded mask's tight box: the target box and the size used for placement."""
+        return self.mask.shape[1], self.mask.shape[0]
+
+    def inner(self) -> np.ndarray:
+        """The eroded mask in the padded crop's frame."""
+        m = np.zeros(self.outer.shape, np.uint8)
+        (ox, oy), (w, h) = self.offset, self.size
+        m[oy:oy + h, ox:ox + w] = self.mask
+        return m
 
 
 def ann_mask(segmentation, height: int, width: int) -> np.ndarray:
@@ -202,10 +213,15 @@ def erode(mask: np.ndarray, px: int = EROSION_PX) -> np.ndarray:
 
 def cut_object(coco: Coco, ann: pd.Series) -> Cutout:
     img = read_rgb(coco.image_path(ann.image_id))
-    m = erode(ann_mask(ann.segmentation, img.shape[0], img.shape[1]))
+    H, W = img.shape[:2]
+    full = ann_mask(ann.segmentation, H, W)
+    m = erode(full)
     ys, xs = np.nonzero(m)
     x1, y1, x2, y2 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
-    return Cutout(img[y1:y2, x1:x2].copy(), m[y1:y2, x1:x2].copy(), (x1, y1, x2, y2))
+    px1, py1 = max(0, x1 - FEATHER_PX), max(0, y1 - FEATHER_PX)
+    px2, py2 = min(W, x2 + FEATHER_PX), min(H, y2 + FEATHER_PX)
+    return Cutout(img[y1:y2, x1:x2].copy(), m[y1:y2, x1:x2].copy(), (x1, y1, x2, y2),
+                  img[py1:py2, px1:px2].copy(), full[py1:py2, px1:px2].copy(), (x1 - px1, y1 - py1))
 
 
 def fit_transform(host_w: int, host_h: int, width: int, height: int) -> tuple:
@@ -248,25 +264,34 @@ def _box_overlap(ii: np.ndarray, x, y: int, w: int, h: int):
     return (ii[y + h, x + w] - ii[y, x + w] - ii[y + h, x] + ii[y, x]) / (w * h)
 
 
-def alpha_hard(mask: np.ndarray) -> np.ndarray:
-    return mask.astype(np.float32)
+def alpha_hard(cut: Cutout) -> np.ndarray:
+    """1 inside the eroded mask, 0 elsewhere (in the padded crop's frame)."""
+    return cut.inner().astype(np.float32)
 
 
-def alpha_blended(mask: np.ndarray, feather: int = FEATHER_PX) -> np.ndarray:
-    """Alpha rises from 0 at the mask edge to 1 at `feather` px inside; 0 outside the mask."""
-    p = feather + 1
-    d = cv2.distanceTransform(np.pad(mask, p), cv2.DIST_L2, 5)[p:-p, p:-p]
-    return np.clip(d / feather, 0, 1).astype(np.float32)
+def alpha_blended(cut: Cutout, feather: int = FEATHER_PX) -> np.ndarray:
+    """Outward feather: 1 inside the eroded mask (identical to the hard paste), then falling by 1/feather per px
+    outside it (2/3, 1/3 for feather 3), and only where the original mask is, so no pixel outside the annotation is used."""
+    d = cv2.distanceTransform(1 - cut.inner(), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)   # px to the nearest eroded-mask pixel
+    return (np.clip(1 - d / feather, 0, 1) * cut.outer).astype(np.float32)
 
 
 def paste(host: np.ndarray, cut: Cutout, alpha: np.ndarray, x: int, y: int) -> np.ndarray:
+    """Paste with the eroded mask's tight box at (x, y); `alpha` is in the padded crop's frame (alpha_hard/alpha_blended).
+    The feather band may run past the host border by up to FEATHER_PX px and is clipped there."""
     w, h = cut.size
     H, W = host.shape[:2]
     if x < 0 or y < 0 or x + w > W or y + h > H:
         raise ValueError(f"Object ({w}x{h}) at ({x}, {y}) does not fit in a {W}x{H} host")
+    ox, oy = cut.offset
+    ph, pw = cut.outer.shape
+    X1, Y1 = max(0, x - ox), max(0, y - oy)                   # padded crop's placement, clipped to the host
+    X2, Y2 = min(W, x - ox + pw), min(H, y - oy + ph)
+    cx, cy = X1 - (x - ox), Y1 - (y - oy)                     # matching window in the padded crop
+    src = cut.pad_rgb[cy:cy + Y2 - Y1, cx:cx + X2 - X1].astype(np.float32)
+    a = alpha[cy:cy + Y2 - Y1, cx:cx + X2 - X1, None]
     out = host.astype(np.float32)
-    a = alpha[..., None]
-    out[y:y + h, x:x + w] = a * cut.rgb + (1 - a) * out[y:y + h, x:x + w]
+    out[Y1:Y2, X1:X2] = a * src + (1 - a) * out[Y1:Y2, X1:X2]
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
