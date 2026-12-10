@@ -14,11 +14,24 @@ Terms used throughout:
 
 ## Research questions
 
-| | Hypothesis | What it tests | Contrast, per object |
+| | Hypothesis | What it tests | How it's measured |
 | --- | --- | --- | --- |
-| H1 | An incongruent scene lowers the target score and recall | Whether the detector uses scene context to classify an object whose pixels don't change | Incongruent − congruent, averaged over both paste types |
-| H2 | A hard paste lowers the target score more than a blended paste | Whether an artificial boundary around the object hurts detection. Edit quality here means the edge only: object pixels, position, lighting and color are the same in both pastes | Hard − blended, averaged over both scene types |
-| H3 | The incongruent-scene drop is larger with a hard paste | Whether the detector leans more on context when the object's own boundary is degraded | (Hard, incongruent − hard, congruent) − (blended, incongruent − blended, congruent) |
+| H1 | An incongruent scene lowers the target score and recall | Whether the detector uses scene context to classify an object whose pixels don't change | For each object: its average score in incongruent scenes minus its average in congruent scenes. A negative result supports H1 |
+| H2 | A hard paste lowers the target score more than a blended paste | Whether an artificial boundary around the object hurts detection. Edit quality here means the edge only: object pixels, position, lighting and color are the same in both pastes | For each object: its average score with a hard paste minus its average with a blended paste. A negative result supports H2 |
+| H3 | The incongruent-scene drop is larger with a hard paste | Whether the detector leans more on context when the object's own boundary is degraded | For each object: its scene drop (incongruent minus congruent) with a hard paste, minus its scene drop with a blended paste. A negative result supports H3 |
+
+**Worked example.** Illustrative target scores for one refrigerator's four pasted versions, shown as plain scores for readability (the analysis uses log-odds):
+
+| | Hard paste | Blended paste |
+| --- | --- | --- |
+| Congruent scene (kitchen) | 0.95 | 0.97 |
+| Incongruent scene (street) | 0.70 | 0.85 |
+
+- **H1:** (0.70 + 0.85) / 2 − (0.95 + 0.97) / 2 = 0.775 − 0.96 = **−0.185**. The street lowered the score.
+- **H2:** (0.95 + 0.70) / 2 − (0.97 + 0.85) / 2 = 0.825 − 0.91 = **−0.085**. The hard paste lowered the score.
+- **H3:** (0.70 − 0.95) − (0.85 − 0.97) = −0.25 − (−0.12) = **−0.13**. The street hurt more with a hard paste.
+
+These three numbers are computed for every object, then averaged over all objects. Each object is compared only with itself, which removes the differences between objects, such as a large, clear refrigerator versus a small clock.
 
 - **Main measure:** the target score on a log-odds scale.
 - **Secondary measures:** whether the detector names the right class at the object, and if not, whether it missed the object or called it something else.
@@ -35,8 +48,8 @@ Terms used throughout:
 | --- | --- |
 | Task | Object detection on images we make by pasting COCO val2017 objects into other val2017 scenes |
 | Models | `fasterrcnn_resnet50_fpn_v2` (torchvision) and `yolo26m` (Ultralytics), both pretrained on COCO train2017 |
-| Main measure | Target score, on a log-odds scale |
-| Secondary measures | Class of the best box at the object; outcome counted as correct, misclassified or missed |
+| Main measure | If the object is correctly classified, we care about how the scene has edited the target score, on a log-odds scale |
+| Secondary measures | If the object is incorrectly classified, we care whether the object was misclassified or missed entirely |
 | Held fixed | The object's pixels: one eroded mask, one pixel size and one image size across all five versions |
 | Scene manipulation | Scene type only. Position and size are always plausible. Congruent and incongruent hosts come from one shared pool of scene types |
 | Paste manipulation | Hard (binary edge) and blended (feathered edge) on the same mask. Poisson blending and diffusion editing are not used, since both change the object's pixels |
@@ -174,10 +187,10 @@ The IoU of 0.5 and the score threshold of 0.25 are fixed now. The threshold curv
 
 ### Analysis
 
-- The unit is the source object. Every contrast is taken within an object, so differences between objects cancel.
-- For each model and hypothesis, compute the contrast from the research-questions table in log-odds target score for each object, then average over objects. Report a 95% bootstrap interval from 10,000 resamples of source objects.
+- The unit is the source object. Every comparison is made within an object, so differences between objects cancel.
+- For each model and hypothesis, compute the number in the "How it's measured" column of the research-questions table for each object, using log-odds target scores, then average over objects. Report a 95% bootstrap interval from 10,000 resamples of source objects.
 - With about 48 objects, the H3 interval will be wide. H3 is reported as an estimate with its interval.
-- The same contrasts are repeated on the correct-class rate. Failures are broken down into missed and misclassified, with the wrong classes listed.
+- The same three measures are repeated on the correct-class rate. Failures are broken down into missed and misclassified, with the wrong classes listed.
 - The original and the congruent, blended version are compared to show the cost of pasting alone.
 - Exploratory: object size, local background contrast and rated edit quality as moderators.
 
