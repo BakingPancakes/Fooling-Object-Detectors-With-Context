@@ -1,0 +1,97 @@
+object_id,scene_condition,scene_type,scene_image_id,x,y,method,reference,scale_ratio,host_overlap
+refrigerator_1,congruent,kitchen,173008,524,177,scale rule,oven,0.927,0.0
+refrigerator_1,incongruent,bathroom,241602,312,182,scale rule,toilet,0.934,0.0
+refrigerator_2,congruent,kitchen,34873,20,81,scale rule,chair,1.024,0.035
+refrigerator_2,incongruent,street,138639,220,271,scale rule,person,1.349,0.461
+refrigerator_3,congruent,kitchen,458663,360,127,scale rule,chair,1.283,0.171
+refrigerator_3,incongruent,bathroom,268831,436,99,scale rule,toilet,0.818,0.0
+refrigerator_4,congruent,kitchen,458768,304,233,scale rule,couch,0.713,0.078
+refrigerator_4,incongruent,street,376284,532,48,scale rule,car,0.811,0.46
+refrigerator_5,congruent,kitchen,519569,0,207,scale rule,oven,0.732,0.013
+refrigerator_5,incongruent,bathroom,34760,348,301,scale rule,toilet,0.791,0.0
+refrigerator_6,congruent,kitchen,481386,260,230,scale rule,person,0.703,0.37
+refrigerator_6,incongruent,street,402774,260,271,scale rule,person,0.735,0.105
+refrigerator_7,congruent,kitchen,308799,0,211,scale rule,oven,1.047,0.037
+refrigerator_7,incongruent,bathroom,155154,252,232,scale rule,toilet,0.937,0.0
+refrigerator_8,congruent,kitchen,173302,52,117,scale rule,chair,0.939,0.005
+refrigerator_8,incongruent,street,142324,488,182,scale rule,motorcycle,0.745,0.362
+oven_1,congruent,kitchen,199771,184,189,scale rule,person,0.863,0.844
+oven_1,incongruent,bedroom,333237,480,182,scale rule,chair,1.312,0.067
+oven_2,congruent,kitchen,498463,0,250,scale rule,refrigerator,0.928,0.102
+oven_2,incongruent,street,189226,68,217,scale rule,fire hydrant,0.805,0.0
+oven_3,congruent,kitchen,438774,0,138,scale rule,person,1.209,0.127
+oven_3,incongruent,bedroom,41872,480,266,scale rule,chair,1.004,0.0
+oven_4,congruent,kitchen,146457,412,260,scale rule,chair,0.996,0.955
+oven_4,incongruent,street,356387,412,301,scale rule,motorcycle,1.005,0.41
+oven_5,congruent,kitchen,329219,488,158,scale rule,person,0.995,0.0
+oven_5,incongruent,bedroom,532901,0,248,scale rule,couch,0.723,0.47
+oven_6,congruent,kitchen,93437,472,217,scale rule,chair,1.002,0.501
+oven_6,incongruent,street,306893,132,246,scale rule,fire hydrant,1.106,0.65
+oven_7,congruent,kitchen,136355,420,208,scale rule,chair,1.149,0.269
+oven_7,incongruent,bedroom,1993,116,203,scale rule,chair,1.321,0.608
+oven_8,congruent,kitchen,68833,212,165,scale rule,chair,1.229,0.02
+oven_8,incongruent,street,572956,392,169,scale rule,motorcycle,0.852,0.395
+toilet_1,congruent,bathroom,239041,528,257,source position,source position,,0.0
+toilet_1,incongruent,kitchen,168593,404,284,scale rule,refrigerator,1.127,0.0
+toilet_2,congruent,bathroom,266206,142,350,source position,source position,,0.0
+toilet_2,incongruent,street,360960,120,236,scale rule,person,1.372,0.769
+toilet_3,congruent,bathroom,466085,24,303,source position,source position,,0.0
+toilet_3,incongruent,kitchen,529568,156,400,scale rule,oven,1.177,0.222
+toilet_4,congruent,bathroom,267670,65,262,source position,source position,,0.003
+toilet_4,incongruent,street,183709,12,275,scale rule,person,1.214,0.934
+toilet_5,congruent,bathroom,500464,3,432,source position,source position,,0.0
+toilet_5,incongruent,kitchen,502732,348,431,scale rule,refrigerator,0.85,0.371
+toilet_6,congruent,bathroom,565045,3,339,source position,source position,,0.0
+toilet_6,incongruent,street,441468,32,301,scale rule,fire hydrant,1.307,0.0
+toilet_7,congruent,bathroom,164637,159,373,source position,source position,,0.0
+toilet_7,incongruent,kitchen,527750,272,252,scale rule,oven,1.378,0.721
+toilet_8,congruent,bathroom,491071,240,410,source position,source position,,0.0
+toilet_8,incongruent,street,150265,420,237,scale rule,person,1.046,0.002
+tv_1,congruent,living room,60899,0,314,scale rule,person,1.224,0.456
+tv_1,incongruent,bathroom,42276,148,113,scale rule,toilet,0.866,0.0
+tv_2,congruent,living room,13729,524,248,scale rule,person,1.084,0.072
+tv_2,incongruent,street,453841,520,317,scale rule,car,1.387,0.024
+tv_3,congruent,living room,509824,4,220,scale rule,couch,1.205,0.956
+tv_3,incongruent,bathroom,462614,180,233,scale rule,toilet,1.398,0.003
+tv_4,congruent,living room,568584,336,194,scale rule,chair,1.347,0.708
+tv_4,incongruent,street,28993,336,169,scale rule,fire hydrant,1.232,0.199
+tv_5,congruent,living room,379441,84,267,scale rule,couch,1.356,0.575
+tv_5,incongruent,bathroom,201775,28,243,scale rule,toilet,1.388,0.335
+tv_6,congruent,bedroom,50828,524,359,scale rule,chair,1.026,0.707
+tv_6,incongruent,street,25393,508,363,scale rule,person,0.949,0.0
+tv_7,congruent,bedroom,106389,404,193,scale rule,chair,0.989,0.0
+tv_7,incongruent,bathroom,389804,312,163,scale rule,toilet,1.284,0.0
+tv_8,congruent,living room,473821,8,334,scale rule,chair,1.016,0.399
+tv_8,incongruent,street,453584,68,229,scale rule,bench,1.093,0.0
+fire_hydrant_1,congruent,street,499622,0,256,scale rule,person,1.183,0.466
+fire_hydrant_1,incongruent,kitchen,491216,204,351,scale rule,chair,1.016,0.167
+fire_hydrant_2,congruent,street,174482,20,206,scale rule,bicycle,0.77,0.0
+fire_hydrant_2,incongruent,living room,97337,136,207,scale rule,couch,1.169,0.283
+fire_hydrant_3,congruent,street,256192,4,206,scale rule,motorcycle,0.834,0.632
+fire_hydrant_3,incongruent,kitchen,91615,344,159,scale rule,oven,1.113,0.015
+fire_hydrant_4,congruent,street,213255,184,254,scale rule,person,1.378,0.362
+fire_hydrant_4,incongruent,living room,367569,176,254,source position,source position,,0.102
+fire_hydrant_5,congruent,street,184611,4,176,scale rule,bicycle,1.227,0.721
+fire_hydrant_5,incongruent,living room,543581,72,90,scale rule,couch,1.354,0.066
+fire_hydrant_6,congruent,street,136715,448,170,scale rule,motorcycle,1.263,0.544
+fire_hydrant_6,incongruent,living room,16958,148,170,source position,source position,,0.0
+fire_hydrant_7,congruent,street,11615,74,200,source position,source position,,0.002
+fire_hydrant_7,incongruent,kitchen,186980,144,261,scale rule,chair,1.294,0.882
+fire_hydrant_8,congruent,street,542073,106,141,source position,source position,,0.0
+fire_hydrant_8,incongruent,living room,154358,106,141,source position,source position,,0.188
+motorcycle_1,congruent,street,138550,300,98,scale rule,fire hydrant,0.752,0.208
+motorcycle_1,incongruent,living room,419601,304,126,scale rule,couch,1.305,0.362
+motorcycle_2,congruent,street,279278,4,92,scale rule,person,1.114,0.808
+motorcycle_2,incongruent,kitchen,445658,316,216,scale rule,oven,0.781,0.083
+motorcycle_3,congruent,street,434204,508,18,scale rule,bench,1.309,0.0
+motorcycle_3,incongruent,living room,344621,48,124,scale rule,chair,1.092,0.0
+motorcycle_4,congruent,street,184324,532,268,scale rule,person,1.267,0.822
+motorcycle_4,incongruent,kitchen,30213,412,168,scale rule,oven,1.025,0.519
+motorcycle_5,congruent,street,338624,4,131,scale rule,chair,0.999,0.22
+motorcycle_5,incongruent,living room,139684,0,137,scale rule,chair,1.073,0.175
+motorcycle_6,congruent,street,494188,224,143,scale rule,chair,0.735,0.5
+motorcycle_6,incongruent,kitchen,57238,4,161,scale rule,chair,1.132,0.578
+motorcycle_7,congruent,street,323263,240,320,scale rule,person,0.828,0.429
+motorcycle_7,incongruent,living room,36844,240,305,scale rule,bicycle,0.987,0.564
+motorcycle_8,congruent,street,212573,164,82,scale rule,person,1.271,0.573
+motorcycle_8,incongruent,kitchen,226984,72,83,scale rule,oven,1.267,0.268

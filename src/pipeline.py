@@ -70,6 +70,15 @@ REFERENCE_HEIGHT_M = {
 }
 SCALE_TOLERANCE = (0.7, 1.4)   # pasted object's implied real height / typical height
 
+# Annotations found unusable by eye while choosing the pilot objects (see 02_data_creation);
+# the procedural full set skips them too.
+REJECTED_ANNS = {
+    1983627: "dishwasher labeled refrigerator", 1983472: "refrigerator seen only in part",
+    1623801: "toilet tank only", 1094075: "toilet seat only", 1096297: "urinal",
+    1967637: "squat toilet", 1096778: "toilet photographed on a street",
+    416415: "broken hydrant", 416129: "hydrant behind weeds", 416375: "four-photo collage",
+}
+
 CONDITIONS = [  # (scene_condition, paste_condition)
     ("original", "none"),
     ("congruent", "hard"),
@@ -354,6 +363,18 @@ def is_color(rgb: np.ndarray, min_spread: float = 6.0) -> bool:
     return float((c.max(axis=2) - c.min(axis=2)).mean()) >= min_spread
 
 
+def eligible_hosts(coco: Coco, scenes: pd.DataFrame, source_image_id: int, category: str,
+                   scene_type: str, used: set) -> list:
+    """Caption-confirmed hosts of one scene type that are not the source photo, not already used,
+    contain no instance of the target category and have the source photo's orientation."""
+    sw, sh = (int(v) for v in coco.imgs.loc[source_image_id, ["width", "height"]])
+    pool = scenes[scenes.scene_type == scene_type]
+    return [int(i) for i, w, h in pool[["scene_image_id", "width", "height"]].itertuples(index=False)
+            if i != source_image_id and i not in used
+            and category not in coco.present.get(i, set())
+            and (w >= h) == (sw >= sh)]
+
+
 def host_candidates(coco: Coco, scenes: pd.DataFrame, source_image_id: int, cut_size: tuple,
                     category: str, scene_type: str, used: set, rng: np.random.Generator,
                     k: int = 4) -> list:
@@ -365,11 +386,7 @@ def host_candidates(coco: Coco, scenes: pd.DataFrame, source_image_id: int, cut_
     Returns a list of dicts: scene_image_id plus the scale_position result.
     """
     sw, sh = (int(v) for v in coco.imgs.loc[source_image_id, ["width", "height"]])
-    pool = scenes[scenes.scene_type == scene_type]
-    ok = [int(i) for i, w, h in pool[["scene_image_id", "width", "height"]].itertuples(index=False)
-          if i != source_image_id and i not in used
-          and category not in coco.present.get(i, set())
-          and (w >= h) == (sw >= sh)]
+    ok = eligible_hosts(coco, scenes, source_image_id, category, scene_type, used)
     out = []
     for j in rng.permutation(len(ok)):
         host_id = ok[j]
@@ -401,6 +418,124 @@ def place(coco: Coco, cut: Cutout, category: str, host_id: int, width: int, heig
         ov = float(_box_overlap(_integral_occupancy(ha, width, height), x, y, w, h))
         pos = {"x": x, "y": y, "host_overlap": ov, "reference": "manual", "scale_ratio": np.nan}
     return {"host": fit_host(read_rgb(coco.image_path(host_id)), width, height), **pos}
+
+
+def source_position(coco: Coco, scenes: pd.DataFrame, source_image_id: int, cut: Cutout, category: str,
+                    scene_type: str, used: set, rng: np.random.Generator, tol: float = 0.02) -> dict | None:
+    """Fallback placement for when no host passes the scale rule (e.g. toilets in bathrooms,
+    which rarely contain a reference object). The object keeps the position it had in its own
+    photo: the host is fitted to the source photo's size, so the object's place and size in the
+    frame are unchanged. The host is the eligible color photo where that spot overlaps annotated
+    host objects least (random among hosts within `tol` of the least overlap)."""
+    sw, sh = (int(v) for v in coco.imgs.loc[source_image_id, ["width", "height"]])
+    (x, y), (w, h) = cut.box[:2], cut.size
+    ids = eligible_hosts(coco, scenes, source_image_id, category, scene_type, used)
+    if not ids:
+        return None
+    ov = np.array([float(_box_overlap(_integral_occupancy(host_annotations(coco, i, sw, sh), sw, sh), x, y, w, h))
+                   for i in ids])
+    floor = ov.min() + tol
+    for j in sorted(rng.permutation(len(ids)), key=lambda j: max(ov[j], floor)):   # stable: random among near-least
+        if is_color(read_rgb(coco.image_path(ids[j]))):
+            return {"scene_image_id": ids[j], "x": int(x), "y": int(y), "host_overlap": float(ov[j]),
+                    "reference": "source position", "scale_ratio": np.nan}
+    return None
+
+
+def auto_place(coco: Coco, scenes: pd.DataFrame, source_image_id: int, cut: Cutout, category: str,
+               scene_condition: str, k: int, used: set, rng: np.random.Generator) -> dict | None:
+    """Procedural host and position for one object in one scene condition, with no choice by eye.
+
+    The scene types for the condition (SCENE_TABLE) are tried starting from the k-th (so a
+    category's objects alternate between them). The first host in seeded random order that passes
+    the scale rule is taken; if no scene type has one, the source-position fallback is used.
+    Returns the host_candidates/source_position dict plus scene_type and method, or None.
+    """
+    types = SCENE_TABLE[category][scene_condition]
+    s = (k - 1) % len(types)
+    order = types[s:] + types[:s]
+    for st in order:
+        c = host_candidates(coco, scenes, source_image_id, cut.size, category, st, used, rng, k=1)
+        if c:
+            return {"scene_type": st, "method": "scale rule", **c[0]}
+    for st in order:
+        c = source_position(coco, scenes, source_image_id, cut, category, st, used, rng)
+        if c is not None:
+            return {"scene_type": st, "method": "source position", **c}
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Rendering the five versions
+# ---------------------------------------------------------------------------
+MANIFEST_COLUMNS = ["image_id", "file", "object_id", "source_image_id", "scene_image_id", "scene_type",
+                    "scene_condition", "paste_condition", "category", "box_x1", "box_y1", "box_x2",
+                    "box_y2", "bg_luminance", "bg_contrast"]
+
+
+def render_versions(coco: Coco, objects: pd.DataFrame, cuts: dict, placements: pd.DataFrame,
+                    scene_of: pd.Series, out_dir: Path | str, seed: int) -> pd.DataFrame:
+    """Write the five versions of every object to out_dir/images under random 6-hex IDs and
+    return the manifest. Old PNGs are deleted first. `objects` needs object_id, source_image_id,
+    category, img_w, img_h, box_x1, box_y1; `placements` needs object_id, scene_condition,
+    scene_type, scene_image_id, x, y. IDs come from default_rng(seed), so a rebuild reuses them."""
+    out_dir = Path(out_dir)
+    (out_dir / "images").mkdir(parents=True, exist_ok=True)
+    for f in (out_dir / "images").glob("*.png"):
+        f.unlink()
+    rng_ids, used_ids = np.random.default_rng(seed), set()
+
+    def new_id():
+        while True:
+            i = f"{int(rng_ids.integers(16**6)):06x}"
+            if i not in used_ids:
+                used_ids.add(i)
+                return i
+
+    pl_rows = placements.set_index(["object_id", "scene_condition"])
+    rows = []
+    for o in objects.itertuples():
+        cut = cuts[o.object_id]
+        w, h = cut.size
+        base = {"object_id": o.object_id, "source_image_id": o.source_image_id, "category": o.category}
+
+        # original photo; the target box is the eroded mask's tight box at its own position
+        orig = read_rgb(coco.image_path(o.source_image_id))
+        lum, con = ring_stats(orig, full_mask(cut, o.box_x1, o.box_y1, o.img_w, o.img_h))
+        i = new_id()
+        save_png(out_dir / "images" / f"{i}.png", orig)
+        rows.append({"image_id": i, "file": f"images/{i}.png", **base, "scene_image_id": o.source_image_id,
+                     "scene_type": scene_of.get(o.source_image_id, "unlabeled"), "scene_condition": "original",
+                     "paste_condition": "none", "box_x1": o.box_x1, "box_y1": o.box_y1,
+                     "box_x2": o.box_x1 + w, "box_y2": o.box_y1 + h,
+                     "bg_luminance": round(lum, 2), "bg_contrast": round(con, 2)})
+
+        for cond in ["congruent", "incongruent"]:
+            p = pl_rows.loc[(o.object_id, cond)]
+            x, y = int(p.x), int(p.y)
+            host = fit_host(read_rgb(coco.image_path(int(p.scene_image_id))), o.img_w, o.img_h)
+            lum, con = ring_stats(host, full_mask(cut, x, y, o.img_w, o.img_h))
+            for paste_type, alpha in [("hard", alpha_hard(cut)), ("blended", alpha_blended(cut))]:
+                i = new_id()
+                save_png(out_dir / "images" / f"{i}.png", paste(host, cut, alpha, x, y))
+                rows.append({"image_id": i, "file": f"images/{i}.png", **base,
+                             "scene_image_id": int(p.scene_image_id), "scene_type": p.scene_type,
+                             "scene_condition": cond, "paste_condition": paste_type,
+                             "box_x1": x, "box_y1": y, "box_x2": x + w, "box_y2": y + h,
+                             "bg_luminance": round(lum, 2), "bg_contrast": round(con, 2)})
+    return pd.DataFrame(rows)[MANIFEST_COLUMNS]
+
+
+def version_sheet(manifest: pd.DataFrame, out_dir: Path | str, object_ids, path=None, dpi: int = 80):
+    """Contact sheet with one row per object: original, congruent hard/blended, incongruent hard/blended."""
+    m = manifest.set_index(["object_id", "scene_condition", "paste_condition"])
+    ims, titles = [], []
+    for o in object_ids:
+        for sc, pc in CONDITIONS:
+            r = m.loc[(o, sc, pc)]
+            ims.append(read_rgb(Path(out_dir) / r.file))
+            titles.append(f"{o}: {sc}" + ("" if pc == "none" else f", {pc}") + f" ({r.scene_type})")
+    return contact_sheet(ims, titles, ncols=5, path=path, cell=3.0, dpi=dpi)
 
 
 # ---------------------------------------------------------------------------

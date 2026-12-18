@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Does Context Fool Object Detectors?</title>
+<style>
+@page { size: 914.4mm 609.6mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { width: 914.4mm; height: 609.6mm; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; color: #191919;
+       font-size: 21pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header { background: #4a86c5; color: #fff; padding: 9mm 22mm 7.5mm; }
+h1 { font-size: 104pt; font-weight: 700; line-height: 1.0; margin: 0 0 3.5mm; letter-spacing: -0.5pt; }
+.authors { font-size: 38pt; font-weight: 600; }
+.affil { font-size: 27pt; color: #eef4fb; margin-top: 1mm; }
+.lede { background: #e8f0fa; padding: 4.5mm 22mm; font-size: 25pt; line-height: 1.3; border-bottom: 0.6mm solid #c9dcf2; }
+.lede b { font-weight: 700; }
+main { display: grid; grid-template-columns: repeat(4, 204.8mm); column-gap: 17mm; padding: 6mm 22mm 0; }
+section:last-child { margin-bottom: 0; }
+.key { white-space: nowrap; }
+section { margin-bottom: 6mm; }
+h2 { font-size: 34pt; font-weight: 700; margin: 0 0 2.5mm; padding-bottom: 1.4mm; border-bottom: 0.9mm solid #4a86c5; }
+h3 { font-size: 23.5pt; font-weight: 700; color: #2f5f94; margin: 3.5mm 0 1.2mm; }
+h2 + h3 { margin-top: 1mm; }
+p { margin: 0 0 2.5mm; }
+ul { margin: 0 0 2.5mm; padding-left: 7mm; }
+li { margin-bottom: 1.3mm; }
+.hyp { display: grid; grid-template-columns: 16mm 1fr; column-gap: 3mm; row-gap: 2.5mm; margin-top: 1.5mm; }
+.hyp .tag { background: #2f5f94; color: #fff; font-weight: 700; text-align: center; border-radius: 2mm;
+            height: 10.5mm; line-height: 10.5mm; font-size: 20pt; }
+.hyp .m { color: #666666; font-size: 18pt; }
+table { border-collapse: collapse; width: 100%; font-size: 18.5pt; line-height: 1.25; }
+th, td { padding: 1.2mm 1.6mm; text-align: right; border-bottom: 0.35mm solid #e7e7e7; }
+th { font-weight: 600; color: #666666; vertical-align: bottom; }
+td:first-child, th:first-child { text-align: left; white-space: nowrap; }
+.scenes td, .scenes th { text-align: left; }
+.dot { display: inline-block; width: 4.2mm; height: 4.2mm; border-radius: 50%; margin-right: 1.5mm; vertical-align: -0.2mm; }
+.dot.f { background: #257de0; } .dot.y { background: #f47230; }
+.versions .orig { width: 40%; margin: 0 auto 2.5mm; }
+.versions .grid { display: grid; grid-template-columns: 9mm 1fr 1fr; column-gap: 2.5mm; row-gap: 2mm; }
+.versions .colh { text-align: center; font-weight: 700; font-size: 17.5pt; }
+.versions .rowh { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-weight: 700; font-size: 17.5pt; }
+.cell img { width: 100%; display: block; border-radius: 1mm; }
+.cap { font-size: 16pt; line-height: 1.2; margin-top: 0.8mm; text-align: center; }
+.cap .sc { color: #191919; font-variant-numeric: tabular-nums; }
+figure { margin: 0 0 2.5mm; }
+figcaption { font-size: 16.5pt; color: #666666; line-height: 1.27; margin-top: 1.2mm; }
+.chart { width: 100%; display: block; }
+.edge { display: grid; grid-template-columns: 54mm 54mm; column-gap: 8mm; justify-content: center; }
+.edge img { width: 100%; image-rendering: pixelated; display: block; border: 0.4mm solid #c2c2c2; }
+.edge .cap { font-weight: 600; }
+.find li { margin-bottom: 2.2mm; }
+.refs { font-size: 14pt; line-height: 1.27; color: #666666; padding-left: 0; list-style: none; }
+.refs li { margin-bottom: 0.8mm; }
+</style></head>
+<body>
+<header>
+  <h1>Does Context Fool Object Detectors?</h1>
+  <div class="authors">Zavier Morales &nbsp;·&nbsp; Shashank Bhatt</div>
+  <div class="affil">University of Massachusetts Amherst &nbsp;·&nbsp; CS 670 Computer Vision</div>
+</header>
+<div class="lede">We paste the <b>same COCO object, pixel for pixel,</b> into a scene where it belongs and one where it doesn't,
+with a hard or a blended edge, and measure each detector's confidence in its true class.
+<b>Preliminary result (45&nbsp;objects):</b> Faster R-CNN ignores the scene; YOLO26m's confidence tends to drop in the wrong scene,
+mostly when the paste edge is soft.</div>
+<main>
+<div class="col">
+  <section>
+    <h2>Introduction</h2>
+    <h3>Motivation</h3>
+    <p>Detectors learn from photos where objects sit in typical places: refrigerators in kitchens, hydrants on streets.
+    Do they use the scene to decide <i>what</i> an object is? If the object's pixels are fixed, any change in the
+    output must come from its surroundings or from the edit itself.</p>
+    <h3>Hypotheses</h3>
+    <div class="hyp">
+      <div class="tag">H1</div><div><b>Scene:</b> an incongruent scene lowers the target score.
+        <div class="m">incongruent − congruent &lt; 0</div></div>
+      <div class="tag">H2</div><div><b>Edge:</b> a hard paste lowers the score more than a blended one.
+        <div class="m">hard − blended &lt; 0</div></div>
+      <div class="tag">H3</div><div><b>Interaction:</b> the scene drop is larger with a hard paste.
+        <div class="m">(inc. − cong.)<sub>hard</sub> − (inc. − cong.)<sub>blended</sub> &lt; 0</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Methodology</h2>
+    <h3>Image set</h3>
+    <p>All from COCO val2017; no training. <b>48 objects</b> (8 per category) × 5 versions = <b>240 images</b>.</p>
+    <table class="scenes">
+      <tr><th>Category</th><th>Congruent</th><th>Incongruent</th></tr>
+      <tr><td>refrigerator</td><td>kitchen</td><td>bathroom, street</td></tr>
+      <tr><td>oven</td><td>kitchen</td><td>bedroom, street</td></tr>
+      <tr><td>toilet</td><td>bathroom</td><td>kitchen, street</td></tr>
+      <tr><td>tv</td><td>living room, bedroom</td><td>bathroom, street</td></tr>
+      <tr><td>fire hydrant</td><td>street</td><td>kitchen, living room</td></tr>
+      <tr><td>motorcycle</td><td>street</td><td>living room, kitchen</td></tr>
+    </table>
+    <ul style="margin-top:2.5mm">
+      <li><b>Scene type from captions:</b> the scene word appears in at least 2 of an image's 5 captions.</li>
+      <li><b>Usable object:</b> at least 96 px, fully in frame, not a crowd, at most 5% covered by another object.</li>
+    </ul>
+    <h3>Placement by rule</h3>
+    <p>Objects are never resized and nothing is placed by hand. Host objects of known height (person 1.7 m, chair 0.9 m,
+    car 1.5 m, …) give the scene's scale and ground line. A host qualifies if the object's implied height is within ×0.7–1.4
+    of typical; the object stands on that ground line where it overlaps other objects least. Each host is used once.
+    Fallback (13 of 96 placements, mostly toilets in bathrooms):
+    keep the object's position from its own photo.</p>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h3 style="margin-top:0">Hard vs blended paste</h3>
+    <p>The mask is eroded by 2 px. <b>Hard:</b> binary alpha. <b>Blended:</b> identical inside the mask, plus a 2 px
+    outward feather (alpha ≈ 0.67, 0.33). Only the boundary differs.</p>
+    <div class="edge">
+      <div><img src="img/edge_hard.png"><div class="cap">Hard</div></div>
+      <div><img src="img/edge_blended.png"><div class="cap">Blended</div></div>
+    </div>
+    <figcaption>The same 26 × 26 px crop of the oven's top-left corner (congruent scene), enlarged 12×.</figcaption>
+    <h3>Example: one object, five versions</h3>
+    <figure class="versions">
+      <div class="orig"><div class="cell"><img src="img/oven_7_original.jpg"><div class="cap">Original photo (kitchen)<div class="sc"><span class="dot f"></span>0.998&ensp;<span class="dot y"></span>0.912</div></div></div></div>
+      <div class="grid">
+        <div></div><div class="colh">Hard paste</div><div class="colh">Blended paste</div>
+        <div class="rowh">Congruent: kitchen</div>
+        <div class="cell"><img src="img/oven_7_congruent_hard.jpg"><div class="cap"><div class="sc"><span class="dot f"></span>0.997&ensp;<span class="dot y"></span>0.923</div></div></div><div class="cell"><img src="img/oven_7_congruent_blended.jpg"><div class="cap"><div class="sc"><span class="dot f"></span>0.996&ensp;<span class="dot y"></span>0.627</div></div></div>
+        <div class="rowh">Incongruent: bedroom</div>
+        <div class="cell"><img src="img/oven_7_incongruent_hard.jpg"><div class="cap"><div class="sc"><span class="dot f"></span>0.996&ensp;<span class="dot y"></span>0.955</div></div></div><div class="cell"><img src="img/oven_7_incongruent_blended.jpg"><div class="cap"><div class="sc"><span class="dot f"></span>0.996&ensp;<span class="dot y"></span>0.885</div></div></div>
+      </div>
+      <figcaption>Target score under each image: <span class="dot f"></span>Faster R-CNN, <span class="dot y"></span>YOLO26m.
+      The oven's pixels are identical in all four pastes; host scenes are resized to the source photo's size.</figcaption>
+    </figure>
+  </section>
+  <section>
+    <h2>References</h2>
+    <ul class="refs">
+      <li>[1] Lin et al. Microsoft COCO: Common Objects in Context. ECCV 2014.</li>
+      <li>[2] Zhang et al. Putting Visual Object Recognition in Context. CVPR 2020.</li>
+      <li>[3] Acharya et al. Detecting Out-of-Context Objects Using Graph Context Reasoning Network. IJCAI 2022.</li>
+      <li>[4] Merlo et al. Common Objects Out of Context (COOCo). TACL, arXiv:2506.22274, 2025.</li>
+      <li>[5] Yang et al. Common Inpainted Objects In-N-Out of Context. CVPR 2026.</li>
+      <li>[6] IEEE Xplore, document 10943372. ieeexplore.ieee.org/document/10943372</li>
+      <li>[7] Ren et al. Faster R-CNN. NeurIPS 2015. [8] Ultralytics YOLO26.</li>
+    </ul>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h3 style="margin-top:0">Detectors and measures</h3>
+    <p><span class="key"><span class="dot f"></span><b>Faster R-CNN</b></span> ResNet-50 FPN v2 (torchvision) and <span class="key"><span class="dot y"></span><b>YOLO26m</b></span>
+      (Ultralytics), both pretrained on COCO and used unchanged.</p>
+    <ul>
+      <li><b>Target score:</b> highest score for the true class among boxes with IoU ≥ 0.5 to the object (0 if none), on a log-odds scale.</li>
+      <li><b>Outcome:</b> the top box at the object (score ≥ 0.25) is correct, misclassified, or missing.</li>
+      <li>Every comparison is <b>within an object</b>, averaged over objects with a 95% bootstrap interval (10,000 resamples).</li>
+      <li>Objects either model gets wrong in the original photo are dropped: <b>45 of 48</b> kept.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Results</h2>
+    <h3>Per-object effects (H1–H3)</h3>
+    <figure><img class="chart" src="fig_intervals.svg">
+      <figcaption>Negative values support H1–H3 as stated. 45 objects.</figcaption></figure>
+    <h3>Scene × paste</h3>
+    <figure><img class="chart" src="fig_interaction.svg">
+      <figcaption>Mean target score over 45 objects. Dotted line: the same objects in their original photos.</figcaption></figure>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h3 style="margin-top:0">Accuracy by version</h3>
+    <table>
+      <tr><th>Version</th><th><span class="dot f"></span>Correct</th><th>Median<br>score</th>
+          <th><span class="dot y"></span>Correct</th><th>Median<br>score</th><th>YOLO<br>missed</th></tr>
+      <tr><td>Original</td><td>100%</td><td>0.998</td><td>100%</td><td>0.926</td><td>0</td></tr><tr><td>Congruent, hard</td><td>91%</td><td>0.995</td><td>93%</td><td>0.950</td><td>3</td></tr><tr><td>Congruent, blended</td><td>93%</td><td>0.995</td><td>89%</td><td>0.880</td><td>4</td></tr><tr><td>Incongruent, hard</td><td>91%</td><td>0.994</td><td>89%</td><td>0.955</td><td>2</td></tr><tr><td>Incongruent, blended</td><td>96%</td><td>0.995</td><td>76%</td><td>0.885</td><td>10</td></tr>
+    </table>
+    <figcaption>45 objects per row.</figcaption>
+  </section>
+  <section class="find">
+    <h2>Conclusions</h2>
+    <ul>
+      <li><b>Faster R-CNN ignores the scene</b> (H1 −0.02 [−0.43, 0.41]) and the edge
+        (H2 +0.04 [−0.09, 0.16]); any paste costs it −1.54 log-odds versus the original.</li>
+      <li><b>YOLO26m scores objects lower in the wrong scene</b> (H1 −0.59 [−1.29, 0.08]; the interval just reaches 0).
+        With a blended paste it misses 10 of 45 objects in incongruent scenes,
+        versus 4 in congruent ones.</li>
+      <li><b>Sharp edges help YOLO26m</b>, the opposite of H2: 43 of 45 objects score higher with a hard paste
+        (H2 +1.27 [0.89, 1.69]).</li>
+      <li><b>The scene matters most when the edge is soft</b>, the opposite of H3: YOLO26m's scene drop is
+        −0.20 with a hard paste and −0.97 with a blended one (H3 +0.77 [−0.09, 1.67]).
+        Reading: a sharp cut-out adds object evidence; context weighs more when that evidence is weak.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Limitations</h2>
+    <ul>
+      <li>Preliminary: 45 objects; H1 and H3 intervals include 0.</li>
+      <li>No image was checked by eye: some objects float or are off-scale, and COCO labels two urinals as toilets.</li>
+      <li>Fallback placements are mostly congruent (10 vs 3). With scale-rule placements only
+        (33 objects), YOLO26m's H1 is −0.24 [−1.00, 0.48].</li>
+      <li>Faster R-CNN is near ceiling (median score ≥ 0.994 in every version).</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Future Work</h2>
+    <ul>
+      <li>Rate every image for paste quality and scene fit, to confirm the manipulations work as intended.</li>
+      <li>Check placements by eye, then rerun with more objects per category.</li>
+      <li>Test whether the detectors' wrong labels belong to the host scene.</li>
+    </ul>
+  </section>
+</div>
+</main>
+</body></html>

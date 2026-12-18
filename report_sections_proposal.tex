@@ -1,0 +1,544 @@
+% =============================================================================
+% Proposed Sections 1-6 of the report: Introduction, Related Work, Methodology, Experiments, Analysis and Conclusion.
+% Paste everything from "\section{Introduction}" down to the BibTeX block into the report, replacing the current Sections 1-6 (the abstract is not included).
+%
+% Packages: amsmath, booktabs, graphicx (all loaded by the CVPR template).
+%
+% Figures: copy these from outputs/full/figures/ into your Overleaf project's figures/ folder: example_object.png (Fig. 1) and h1_slope.png (Fig. 2). h1_h3_intervals.png is only needed if you switch to the commented-out alternative to Table 3 in Sec. 4.2.
+%
+% Citations: every \cite key below has a BibTeX entry at the end of this file. Six are papers already in your reference list, under keys that may differ from yours: acharya2022detecting, lin2014microsoft, merlo2025cooco, roy2025zeroshot, yang2026coinco, zhang2020putting. Either rename these keys to yours, or replace your entries with the ones below. The rest are new references taken from your notes and from the reference lists of the Zhang and Acharya papers.
+%
+% Comments starting with "TODO cite" mark claims that still need a source, or a reference to double-check.
+%
+% Numbers come from outputs/full/ (results_h1_h3.csv, predictions.csv, placements.csv, versions.json) and the 05_analysis notebook, recomputed in the cs670project environment. Hypotheses are now labeled H1-H3 in the introduction, to match the labels in the figures.
+% =============================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+\paragraph{Background.} Objects rarely occur independently of their surroundings. A toaster is more likely in a kitchen than in a forest, and people detect an object less accurately when it violates the usual relations of a scene, such as its typical position, size or support~\cite{biederman1982scene,oliva2007role}. Deep recognition networks pick up the same regularities: they ``jointly learn statistical associations between objects, image properties, and labels''~\cite{zhang2020putting}, including which objects co-occur and how large and where objects tend to appear~\cite{acharya2022detecting}. Detectors trained on datasets such as COCO~\cite{lin2014microsoft} can therefore benefit from context on typical images but become brittle when an object appears somewhere unusual. Networks mislabel or miss objects placed in an unfamiliar context~\cite{zhang2020putting,beery2018recognition}, and a single out-of-context (OOC) object can even disrupt the detection of other objects in the same image~\cite{rosenfeld2018elephant}.
+
+\paragraph{Motivation.} OOC examples are rare in natural photographs~\cite{yang2026coinco}, so studies of context create them by editing. They cut an object out with its segmentation mask and paste it into another image~\cite{zhang2020putting,acharya2022detecting}, render synthetic scenes~\cite{bomatter2021pigs}, or inpaint a new object with a diffusion model~\cite{yang2026coinco}. An edited image, however, can carry artifacts that a natural photo does not, such as halos, inconsistent lighting, a mismatched scale or a sharp seam at the object's boundary~\cite{dwibedi2017cut}. A detector's failure on such an image might therefore reflect the edit rather than the scene. Zhang et al.~\cite{zhang2020putting} raise this possibility themselves: pasting an object into a congruent scene helped human observers less than the object's own scene did, which they attribute in part to ``unnatural boundaries created by pasting.''
+
+\paragraph{Research question.} Our research question is: \emph{how do object--scene congruity and image-edit quality independently affect pretrained object detection?} We hypothesize that (H1) lower semantic congruity reduces detection confidence and recall; (H2) lower edit quality reduces detection confidence and recall; and (H3) the effect of object--scene congruity on detection confidence and recall is larger for low-quality edits. We define congruity by the type of scene the object is placed in (Sec.~\ref{sec:scenes}), and edit quality by the object's boundary alone: a \emph{hard} paste with a sharp seam versus a \emph{blended} paste whose edge fades into the scene (Sec.~\ref{sec:paste}).
+
+\paragraph{Approach.} We cut 48 objects from six COCO categories out of their photos and paste each one into a congruent and an incongruent scene, each time with a hard and with a blended paste. We run two pretrained COCO detectors with different architectures on all five versions of each object, including its original photo: Faster R-CNN~\cite{ren2015faster} with a ResNet-50 feature pyramid backbone~\cite{he2016deep,lin2017feature}, and YOLO26m~\cite{ultralytics}. The object's pixels and size are identical in every version, so each object serves as its own control. We compare its detection score across versions on a log-odds scale, and average these within-object differences over objects with bootstrap intervals~\cite{efron1993bootstrap}.
+
+\paragraph{Findings.} Over the 45 objects that both detectors recognize in their original photos, neither detector's confidence dropped reliably in an incongruent scene: the estimate is near zero for Faster R-CNN, and negative but uncertain for YOLO26m. The paste edge mattered only for YOLO26m, and in the direction opposite to H2: YOLO26m scored the blended paste lower than the hard paste for 43 of 45 objects. Pasting itself lowered both detectors' confidence: Faster R-CNN's with either edge, and YOLO26m's with the blended edge.
+
+\paragraph{Contributions.} Rather than proposing another large OOC dataset or a new detector, we (1) build a compact $2\times2$ benchmark of 240 images from COCO val2017, in which objects, host scenes and positions are chosen by fixed, seeded rules that keep each object's pixels and size unchanged and place it at a plausible scale; (2) define edit quality by the object's boundary alone, so it can vary without changing the object; and (3) measure each detector's confidence in the pasted object within objects, with uncertainty estimates, robustness checks and an analysis of failure cases.
+
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Context in human and machine recognition.} Context guides human recognition: objects that violate a scene's relations of support, position, size or probability are detected less accurately~\cite{biederman1982scene}, and a familiar scene makes recognition faster and more accurate~\cite{oliva2007role}. Zhang et al.~\cite{zhang2020putting} systematically measured how recognition by humans and by models changes with the amount and content of context, including context congruence, object size, blurring and resolution. Contextual facilitation was strongest for small objects and grew with the amount of context. Pasting objects into incongruent scenes impaired human recognition below the minimal-context condition and also degraded the recognition of their model, CATNet. Their controlled design, which alters one property of context at a time, motivates ours. For machine recognition, Beery et al.~\cite{beery2018recognition} showed that recognition models generalize poorly to unfamiliar locations, and Rosenfeld et al.~\cite{rosenfeld2018elephant} showed that a single transplanted object can disrupt a detector's output for other objects in the image.
+
+\paragraph{Out-of-context objects.} What counts as out of context varies between works. Choi et al.~\cite{choi2012context} define OOC objects as those that violate common contextual rules, such as an unusual background or an unusual size. Acharya et al.~\cite{acharya2022detecting} instead define context through an object's relations to the other objects and the scene (co-occurrence, relative size and relative location), and detect OOC objects with a graph contextual reasoning network. Bomatter et al.~\cite{bomatter2021pigs} study contextual reasoning in synthetic and natural scenes, and Roy et al.~\cite{roy2025zeroshot} detect OOC objects zero-shot with foundation models. Their work addresses what ``in context'' means to a human versus a model trained on a limited dataset, and shows that context can be assessed without training a task-specific detector. We do not detect OOC objects. We measure how an ordinary detector's confidence in an object changes when its scene is congruent or incongruent, defining congruity by scene type relative to the detector's training data (Sec.~\ref{sec:design}).
+
+\paragraph{Building out-of-context images.} Because OOC examples are rare in natural datasets, they are usually made by editing. The most common approach cuts an object out with its segmentation mask and pastes it into another image~\cite{zhang2020putting,acharya2022detecting}. In this way, Acharya et al. built COCO-OOC: 106,036 COCO images with transplanted objects that violate co-occurrence, location or size relations~\cite{acharya2022detecting}. OCD~\cite{bomatter2021pigs} instead renders 11,155 OOC indoor scenes in a 3D environment, where objects violate co-occurrence, size and gravity. COinCO~\cite{yang2026coinco} replaces one object in each of 97,722 COCO images by diffusion inpainting, labels each new object as in or out of context with vision-language models, and uses the data for context reasoning and fake-image detection. COOCo~\cite{merlo2025cooco} uses scene--object congruency and perturbations to study how vision-language models use context in referential communication, a task of reference generation and object categorization rather than detection. We therefore do not claim that generating OOC images is new. Our question is narrower: whether a detector's response to an incongruent scene can be separated from its response to the edit that put the object there.
+
+\paragraph{Pasting artifacts.} Work that synthesizes detector training data by copy-paste has found that how objects are pasted matters. Boundary artifacts are a known concern when detectors are trained on pasted objects~\cite{dwibedi2017cut}, and placing pasted objects in plausible context is key to making such augmentation help~\cite{dvornik2018modeling}. Zhang et al. likewise name ``unnatural boundaries created by pasting'' as a possible cost of their pastes~\cite{zhang2020putting}. We study the boundary directly, at test time, by comparing a hard and a blended paste of the same object in the same position.
+
+% =============================================================================
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  % The trim removes the figure's built-in title and side whitespace (the PNG is 200 dpi). If your build crops it wrongly, delete the trim and clip options.
+  \includegraphics[width=\textwidth,trim={118bp 7bp 118bp 25bp},clip]{figures/example_object.png}
+  \caption{The five versions of one source object, a fire hydrant: its original photo, then a congruent host (street) and an incongruent host (living room), each with a hard and a blended paste. The object's pixels are identical in all four edited versions; within a scene, the two pastes share the host and the position and differ only in a band about 2\,px wide at the object's edge. The numbers above each image are the target scores of Faster R-CNN and YOLO26m. We show this object because it has the largest scene effect for YOLO26m in our set, so it is not typical. Both of its hosts were placed by the fallback rule (Sec.~\ref{sec:placement}), so the object keeps its original position.}
+  \label{fig:versions}
+\end{figure*}
+
+We built our dataset by cutting objects out of COCO images with their segmentation masks, as prior studies of context do~\cite{zhang2020putting,acharya2022detecting}. We pasted each object into a scene where it belongs and into a scene where it does not, once with a hard paste and once with a blended paste. Each object therefore appears in five images: its original photo, and four edited versions that cross two factors, scene congruity and paste type. We then measure how each detector's confidence in the object's true class changes across the five versions. The object's pixels are identical in every version, so any change in the detector's output comes from the surrounding scene or from the edge of the paste.
+
+% -----------------------------------------------------------------------------
+\subsection{Study design}
+\label{sec:design}
+
+\paragraph{Conditions.} Each source object appears in five versions (Fig.~\ref{fig:versions}): its original photo, plus a $2\times2$ of scene type and paste type. A \emph{congruent} scene is of a type the object belongs in, such as a refrigerator in a kitchen; an \emph{incongruent} scene is of a type it does not belong in, such as a refrigerator on a street. In both, the object stands at a plausible position and size (Sec.~\ref{sec:placement}). A \emph{hard} paste has a sharp cut-out edge; a \emph{blended} paste is identical except that its edge fades into the host (Sec.~\ref{sec:paste}). The hard and blended versions of a scene use the same host image and the same position, so they differ only at the object's boundary. This gives four edited conditions per object: congruent--hard (CH), congruent--blended (CB), incongruent--hard (IH) and incongruent--blended (IB). The original photo (O) is a fifth, reference condition: comparing it with the congruent--blended version shows the cost of pasting alone.
+
+\paragraph{Semantic congruity.} We call an object semantically congruent with a scene when it belongs there, given where such objects usually appear, which objects they appear with and how large they are~\cite{biederman1982scene,choi2012context,acharya2022detecting}. Congruity is a matter of degree, and some pairings are more incongruent than others. For a detector, what counts as belonging is also set by its training data: COCO rarely shows a refrigerator on a street, although one is not impossible. We use a simple, binary definition by scene type: each category has congruent and incongruent scene types (Tab.~\ref{tab:scenes}). As a check that the incongruent pairings are unusual for a detector trained on COCO, we counted how often each category appears in the caption-confirmed val2017 images of its incongruent scene types (Sec.~\ref{sec:scenes}). It appears in none of them for 10 of the 12 pairings, once for toilets on streets (1 of 424 images), and in 6 of 155 bathrooms for TVs.
+
+\paragraph{Size of the set.} We use 6 object categories with 8 source objects each, for 48 objects and $48\times5=240$ images, 192 of them edited. Every comparison is made within a source object, which is the unit of analysis (Sec.~\ref{sec:contrasts}).
+
+\paragraph{Pilot.} Before building the full set, we ran 12 objects (2 per category) through the whole pipeline. In the pilot, hosts were picked by eye from those that passed the placement rule, and toilets in bathrooms were placed by hand. The pilot settled the direction of the feather in the blended paste (Sec.~\ref{sec:paste}). The full set keeps the pilot's 12 objects but chooses everything else, including their hosts and positions, by fixed rules with no choice by eye, so an effect we measure cannot come from hand-picked scenes.
+
+% -----------------------------------------------------------------------------
+\subsection{Objects}
+\label{sec:objects}
+
+\paragraph{Data.} All objects and scenes come from COCO val2017~\cite{lin2014microsoft}: its 5,000 images, its instance annotations and its captions~\cite{chen2015microsoft}. Neither detector was trained on val2017.
+
+\paragraph{Categories.} A category qualifies if (i) it has at least 8 usable objects in val2017 (defined below); (ii) it has a clear home scene type; and (iii) it has at least two incongruent scene types where an object of that category could stand at its own pixel size in a plausible position. Rule (iii) excludes the large outdoor categories that top the raw counts, such as train, bus, airplane and giraffe, since no incongruent scene type holds them at a believable size. It also excludes stop sign and parking meter, whose masks cover only the sign face or meter head, without the pole. We also set aside clock and cup, whose link to a scene is weak: clocks are common on streets, and cups appear wherever people eat. The six categories we use are refrigerator, oven, toilet, tv, fire hydrant and motorcycle.
+
+\paragraph{Usable objects.} COCO masks cover only the visible part of an object~\cite{lin2014microsoft}, so an occluded object would be pasted with parts missing. We therefore use the annotations to keep only objects that are fully in view. An object is usable if it is not a crowd annotation; does not touch the image border; has an annotation box at least 96\,px on both sides; and has no other annotated box covering more than 5\% of its box, unless that box is furniture (dining table, bed, couch, bench or chair), since resting on a table is not occlusion. We also drop objects whose source photo is grayscale, and 10 annotations we found unusable by eye while choosing the pilot objects, such as a dishwasher labeled as a refrigerator, a lone toilet seat, a urinal and a four-photo collage.
+
+\paragraph{Selection.} Within each category, objects are taken in a fixed order. First come the two pilot objects. Next come usable objects whose box takes up at most 60\% of the image's width and height, in seeded random order, so that they leave room in a new scene. When a category runs short, the remaining objects follow, from the smallest share of the frame up. Only fire hydrant and motorcycle ran short, and 7 of the 48 objects exceed the 60\% limit. Objects are taken until the category has 8 that each received a host in both scene conditions (Sec.~\ref{sec:placement}). The chosen objects are 92--431\,px on a side after erosion (median about $150\times200$\,px) and come from photos of 26 different sizes. We do not match object size across objects. Instead, each object keeps its own pixels and size in all five of its versions, and the analysis compares each object only with itself.
+
+% -----------------------------------------------------------------------------
+\subsection{Scenes and congruity}
+\label{sec:scenes}
+
+\paragraph{Scene types from captions.} COCO has no scene labels, but each image has about five captions~\cite{chen2015microsoft}. We give an image a scene type when a whole-word keyword for that type appears in at least 2 of its captions: \emph{kitchen}, \emph{bathroom}, \emph{living room}, \emph{bedroom}, or \emph{street} (matched by \emph{street}, \emph{sidewalk} or \emph{intersection}), each in singular or plural. An image that matches two types, such as an open-plan kitchen and living room, is left out. This gives 799 candidate hosts: 121 kitchens, 155 bathrooms, 80 living rooms, 19 bedrooms and 424 streets.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Scene types used as congruent and incongruent hosts for each category. Every scene type appears in both columns.}
+  \label{tab:scenes}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Category     & Congruent            & Incongruent          \\
+    \midrule
+    refrigerator & kitchen              & bathroom, street     \\
+    oven         & kitchen              & bedroom, street      \\
+    toilet       & bathroom             & kitchen, street      \\
+    tv           & living room, bedroom & bathroom, street     \\
+    fire hydrant & street               & kitchen, living room \\
+    motorcycle   & street               & living room, kitchen \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Scene assignment.} Tab.~\ref{tab:scenes} lists each category's congruent and incongruent scene types. Every scene type in the pool is congruent for at least one category and incongruent for at least one other. Congruent and incongruent hosts are therefore drawn from the same scene types, and differences in clutter, brightness or photographic style between scene types are spread across both conditions. Each object gets one congruent and one incongruent host. Where a category has two scene types for a condition, its objects alternate between them, falling back to the other type when no host of the first passes the placement rule.
+
+\paragraph{Host eligibility.} A host must not be the object's source photo and must contain no annotated instance of the object's category. It must be a color photo with the same orientation (landscape or portrait) as the source photo, and it must not have been used before: each of the 96 hosts appears once in the whole set.
+
+% -----------------------------------------------------------------------------
+\subsection{Placement}
+\label{sec:placement}
+
+\paragraph{Fitting the host to the source photo.} Both detectors rescale the whole image before inference. Faster R-CNN scales the short side to 800\,px with the long side capped at 1,333\,px, and YOLO26m scales the long side to 640\,px~\cite{torchvision2016,ultralytics}. The size of an object inside the network therefore depends on the image's dimensions as well as on the object's own pixels. To keep it fixed, we resize each host to cover the source photo's width and height and center-crop it to exactly that size. The scene is rescaled; the object never is, so it has the same size, in an image of the same size, in all five versions.
+
+\paragraph{Scale rule.} Because the object keeps its pixel size, the host must be one where that size is a plausible real size. We read a host's scale from annotated objects whose real height we take as known: a standing person (1.70\,m, counted only when its box is at least twice as tall as wide), chair (0.90\,m), couch and bench (0.85\,m), car (1.50\,m), bicycle (1.00\,m), motorcycle (1.10\,m), refrigerator (1.75\,m), oven (0.90\,m), toilet (0.75\,m) and fire hydrant (0.75\,m). These heights, and the typical heights of our categories below, are our own estimates. A reference whose box is $h_r$ pixels tall and whose real height is $H_r$ gives a scale of $H_r/h_r$ meters per pixel at its depth. Consider an object $h_o$ pixels tall whose category has typical height $H_o$ (refrigerator 1.75\,m, oven 0.90\,m, toilet 0.75\,m, fire hydrant 0.75\,m, tv 0.50\,m, motorcycle 1.10\,m). The ratio of its implied real height to its typical height is
+\begin{equation}
+  \rho = \frac{h_o \, H_r}{h_r \, H_o}.
+  \label{eq:scale}
+\end{equation}
+A host qualifies if some reference that is fully in view and at least 20\,px tall gives $0.7 \le \rho \le 1.4$. We use the qualifying reference with $\rho$ closest to 1 (or the next one, if the object would not fit in the frame). The object stands with its bottom edge on that reference's bottom edge, which gives the ground line at the reference's depth. Along that line, the object goes where it overlaps annotated host objects least, scanned on a 4\,px grid and chosen at random among positions within 2 percentage points of the least overlap. Every category stands on the floor or ground, TVs included, since a TV raised to stand height with nothing under it appears to float. Hosts of the required scene type are tried in seeded random order, and the first that qualifies is used. Over the 83 placements made this way, the median $\rho$ was 1.07.
+
+\paragraph{Fallback.} If no host of any allowed scene type passes the scale rule, the object keeps the position it had in its own photo. Because the host is fitted to the source photo's size, the object's place and size in the frame are unchanged. The host is the eligible one where that spot overlaps annotated objects least. The fallback was used for 13 of the 96 placements. Ten of these were congruent: all eight toilets in bathrooms, which rarely contain a reference object, and two fire hydrants on streets. The other three were incongruent, all fire hydrants in living rooms. We record how each object was placed and repeat the main analysis without the fallback objects (Sec.~\ref{sec:robust}).
+
+\paragraph{Local background.} For every placement we record the mean and standard deviation of luminance in a 15\,px ring of host pixels around the object. Averaged over objects, congruent and incongruent placements are similar on both: mean luminance 99.8 versus 101.8 (on a 0--255 scale), and standard deviation 48.0 versus 48.2.
+
+% -----------------------------------------------------------------------------
+\subsection{Pasting and edit quality}
+\label{sec:paste}
+
+\paragraph{What edit quality means here.} A paste can look wrong for many reasons: the object is the wrong size, floats above the ground, is lit differently from the scene, is missing parts, or carries a rim of its old background. We hold all of these fixed instead of varying them. The scale rule sizes and grounds the object identically for both pastes, occluded objects are excluded, erosion removes the source background (below), and neither paste adjusts lighting or color. Only the boundary varies: a sharp, binary edge in the hard paste versus a soft fade into the host in the blended paste. We isolate the boundary for three reasons. Zhang et al. name ``unnatural boundaries created by pasting'' as a likely reason that their pasted objects gained less from a congruent scene~\cite{zhang2020putting}. Boundary artifacts are a known concern when detectors are trained on pasted objects~\cite{dwibedi2017cut}. And the boundary is where a detector localizes the object, and where the attention of Zhang et al.'s recognition model concentrates~\cite{zhang2020putting}. We do not use Poisson blending~\cite{perez2003poisson} or diffusion inpainting~\cite{yang2026coinco}, because both change the object's own pixels, which would mix a better edge with a change in the object itself.
+
+\paragraph{Mask.} Following prior work~\cite{zhang2020putting,acharya2022detecting}, we cut each object out with its COCO segmentation mask. We fill the polygon annotation and erode it by 2\,px, removing every pixel within 2\,px of the mask edge (Euclidean distance). The polygons are drawn loosely enough that an annotation often includes a thin rim of the source photo's background, which erosion removes. The same eroded mask $M$ is used in all four pasted versions, and its tight bounding box is the target box used for scoring (Sec.~\ref{sec:measures}). Let $A \supseteq M$ be the original annotation mask.
+
+\paragraph{Hard and blended pastes.} Each pasted image is the composite $I = \alpha\,O + (1-\alpha)\,S$ of the object image $O$ and the fitted host $S$, rounded to 8 bits. The hard paste uses a binary alpha: $\alpha_{\text{hard}}(p) = 1$ for $p \in M$ and $0$ elsewhere. The blended paste is identical inside $M$ and adds back the band that erosion removed, fading outward into the host:
+\begin{equation}
+  \alpha_{\text{blend}}(p) =
+  \begin{cases}
+    1 & p \in M,\\
+    \max\!\left(0,\; 1 - d(p, M)/3\right) & p \in A \setminus M,\\
+    0 & \text{otherwise},
+  \end{cases}
+  \label{eq:blend}
+\end{equation}
+where $d(p, M)$ is the Euclidean distance in pixels from $p$ to the nearest pixel of $M$. In practice, $\alpha \approx 0.67$ one pixel outside $M$ and $0.33$ two pixels outside, and the band never extends past the original annotation. Every pixel of the hard paste is kept in the blended paste; the two differ only in a band under 3\,px wide around the object.
+
+\paragraph{Why the feather points outward.} Our first pilot used an inward feather, with alpha rising from 0 at the mask edge to 1 inside it. That fades the object's own outer pixels into the host, so it removes object evidence along with the sharp edge. In that pilot, the inward-feathered paste scored lower than the hard paste for all 12 objects with YOLO26m and for 9 of 12 with Faster R-CNN, and we could not tell a softer edge apart from less object. The outward feather of Eq.~\eqref{eq:blend} leaves every object pixel of the hard paste in place. Its trade-off is that, where the annotation polygon is loose, the band can carry a faint rim of the source background, at no more than about $2/3$ opacity.
+
+\paragraph{Saving.} All five versions are saved losslessly as PNG at the source photo's size. The original is decoded from its JPEG and re-saved, so every version goes through the same format. Files are named with random identifiers, so a file name does not reveal its condition.
+
+% -----------------------------------------------------------------------------
+\subsection{Detectors}
+\label{sec:detectors}
+
+We test two pretrained detectors with different designs and the same training data: Faster R-CNN~\cite{ren2015faster}, a two-stage detector, and YOLO26m~\cite{ultralytics}, a single-stage one. Sec.~\ref{sec:setup} gives the exact models, weights and settings. Because the two differ in design, an effect found in both is not specific to one architecture. A detector's output for an object is not determined by the pixels inside its box alone: transplanting one object into an image can change a detector's output for other objects elsewhere in it~\cite{rosenfeld2018elephant}. Scene pixels can therefore change an object's class score even when the object's own pixels do not, which is the route H1 tests.
+
+% -----------------------------------------------------------------------------
+\subsection{Measures}
+\label{sec:measures}
+
+Every measure concerns the one pasted object. We do not use COCO's mean average precision~\cite{lin2014microsoft}, because it scores every object in the image, including those in the host scene: a host with hard-to-detect objects would lower it even if the pasted object were detected exactly as well.
+
+\paragraph{Target score.} The target score $s$ is the highest score for the object's true class among boxes whose IoU with the target box is at least 0.5, or 0 if there is none. This box need not be the top-scoring box at the object, so $s$ is defined even when another class wins. The target score is our measure of detection confidence.
+
+\paragraph{Log-odds.} Large, clear objects saturate the scores. On the originals of the analyzed objects, the median target score is 0.998 for Faster R-CNN and 0.926 for YOLO26m, so on a probability scale most changes near the top are compressed into a tiny range. Our main measure is therefore the target score on a log-odds scale,
+\begin{equation}
+  \ell = \log\frac{\tilde s}{1-\tilde s}, \qquad
+  \tilde s = \min\!\big(\max(s,\, 0.001),\, 0.9999\big),
+  \label{eq:logodds}
+\end{equation}
+where the clipping bounds $\ell$ to $[-6.9,\, 9.2]$ and sends a missing detection to the floor. On this scale, a drop from 0.998 to 0.98 is a change of 2.3. A difference of $\Delta$ in log-odds multiplies the odds of the true class by $e^{\Delta}$.
+
+\paragraph{Predicted class and outcome.} The predicted class is the class of the highest-scoring box, of any class, whose IoU with the target box is at least 0.5 and whose score is at least 0.25, or no detection if there is none. The outcome is \emph{correct} if the predicted class is the true class, \emph{misclassified} if it is another class, and \emph{missed} if there is no detection. The share of correct outcomes, the correct-class rate, is our measure of recall for the one target object.
+
+% -----------------------------------------------------------------------------
+\subsection{Per-object contrasts}
+\label{sec:contrasts}
+
+For object $i$ and one detector, let $\ell_i^{v}$ be the log-odds target score in version $v \in \{\text{O}, \text{CH}, \text{CB}, \text{IH}, \text{IB}\}$. We compute four contrasts for each object:
+\begin{align}
+  \Delta^{\text{scene}}_i &= \tfrac12\big(\ell_i^{\text{IH}} + \ell_i^{\text{IB}}\big)
+                           - \tfrac12\big(\ell_i^{\text{CH}} + \ell_i^{\text{CB}}\big),
+                           \label{eq:scene}\\
+  \Delta^{\text{paste}}_i &= \tfrac12\big(\ell_i^{\text{CH}} + \ell_i^{\text{IH}}\big)
+                           - \tfrac12\big(\ell_i^{\text{CB}} + \ell_i^{\text{IB}}\big),
+                           \label{eq:paste}\\
+  \Delta^{\text{int}}_i   &= \big(\ell_i^{\text{IH}} - \ell_i^{\text{CH}}\big)
+                           - \big(\ell_i^{\text{IB}} - \ell_i^{\text{CB}}\big),
+                           \label{eq:int}\\
+  \Delta^{\text{cost}}_i  &= \ell_i^{\text{CB}} - \ell_i^{\text{O}}.
+                           \label{eq:cost}
+\end{align}
+A negative $\Delta^{\text{scene}}$ means an incongruent scene lowers the score, which supports H1. A negative $\Delta^{\text{paste}}$ means a hard paste scores lower than a blended one, which supports H2. A negative $\Delta^{\text{int}}$ means the drop from an incongruent scene is larger with a hard paste, which supports H3. $\Delta^{\text{cost}}$ measures the cost of pasting alone, with the object in a congruent scene and a blended edge. Because every contrast compares an object with itself, differences between objects, such as size, category or how recognizable the object is, cancel out.
+
+% =============================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\paragraph{Data.} We evaluate on the full set of Sec.~\ref{sec:method}: 240 images built from COCO val2017~\cite{lin2014microsoft}, covering 48 objects from six categories in five versions each, with 96 distinct host scenes. Three objects are excluded by the rule below, so the analysis uses 45 objects: 45 original photos and 180 edited images per detector. The 60-image pilot set (12 objects) was used only to choose the feather direction (Sec.~\ref{sec:paste}) and for one robustness check (Sec.~\ref{sec:robust}).
+
+\paragraph{Models and weights.} Faster R-CNN~\cite{ren2015faster} with a ResNet-50~\cite{he2016deep} feature pyramid network~\cite{lin2017feature} backbone is torchvision's \texttt{fasterrcnn\_resnet50\_fpn\_v2}~\cite{torchvision2016} with its \texttt{COCO\_V1} weights, trained with the improved recipe of Li et al.~\cite{li2021benchmarking}. It is a two-stage detector: it proposes regions and then classifies each from pooled pyramid features. YOLO26m is the medium model of Ultralytics' YOLO26 family~\cite{ultralytics}, loaded from the released \texttt{yolo26m.pt} checkpoint. It is a single-stage detector that predicts boxes and classes densely from convolutional feature maps. % TODO cite: replace or supplement \cite{ultralytics} with the official YOLO26 reference (documentation page or technical report) for this architecture description.
+Both detectors were trained on COCO train2017 and share its 80-category label space. We use them as released, without fine-tuning.
+
+\paragraph{Inference settings.} Each image is passed at its native size, and each library does its own resizing. We lower each detector's score threshold to 0.001 and keep up to 300 boxes per image, so that the score for the object's true class is recorded even when it is low or another class scores higher. All other settings are the libraries' defaults. The two libraries number classes differently but use the same 80 names, so classes are compared by name.
+
+\paragraph{Hardware and environment.} All inference ran on one laptop CPU (Intel Core i7-1195G7, 16\,GB RAM) without a GPU, under Windows, with Python 3.11, PyTorch 2.15~\cite{paszke2019pytorch}, torchvision 0.29.2~\cite{torchvision2016}, Ultralytics 8.4.228~\cite{ultralytics}, pycocotools for decoding masks and OpenCV~\cite{bradski2000opencv} for distance transforms and resizing. Running both detectors took about 5--7\,s per image, or about 27 minutes for all 240 images. The package versions are saved with the outputs.
+
+\paragraph{Pipeline.} The study runs as a fixed sequence of notebooks that share one code module: (1) choose objects, hosts and positions by the rules of Sec.~\ref{sec:method}; (2) render the five versions of each object; (3) run both detectors on every image and save every box; (4) apply the prediction rule of Sec.~\ref{sec:measures}; and (5) compute the per-object contrasts and their intervals. Every random choice uses a fixed seed. The chosen objects, hosts and positions are stored in small tables from which the images are rendered, so the image set and every number below can be rebuilt exactly.
+
+\paragraph{Data collected.} For every image and detector, we save every box down to a score of 0.001, with its class, score and corners: 76,036 boxes in all, 56,435 from Faster R-CNN and 19,601 from YOLO26m. From these, we record for each image and detector the target score and its log-odds, the predicted class with its score and IoU, and the outcome. For every placement, we record the host, the position, the placement method, the reference object and scale ratio, the overlap with annotated host objects, and the luminance and contrast of the surrounding ring of host pixels.
+
+\paragraph{Measurements.} Our main measurement is detection confidence: the target score, the detector's highest score for the object's true class among boxes that overlap the object with IoU of at least 0.5, on a log-odds scale (Sec.~\ref{sec:measures}). Our measure of recall is the correct-class rate: the share of objects whose highest-scoring box at the object (IoU $\ge 0.5$, score $\ge 0.25$) has the true class. We report the correct-class rate for each version, with failures split into misses and misclassifications, and we break the contrasts down by category.
+
+\paragraph{Baselines.} We do not compare the detectors' scores with each other, since the two are calibrated differently. Each detector is its own baseline instead. The reference for every edited version is the same object's original photo, the real-image baseline, and the main contrasts compare edited versions of the same object with each other.
+
+\paragraph{Protocol.} An object is excluded if either detector fails to name its class correctly in the original photo, since a baseline failure leaves no correct detection for the edits to lower. Applying the rule across both detectors keeps the same objects for both. Three of the 48 objects were excluded: one motorcycle missed by both detectors and two refrigerators missed by YOLO26m. For each detector and contrast (Eqs.~\eqref{eq:scene}--\eqref{eq:cost}), we average the per-object values over the remaining 45 objects and report a 95\% percentile bootstrap interval from 10,000 resamples of objects~\cite{efron1993bootstrap}. The IoU of 0.5, the score threshold of 0.25 and the exclusion rule were fixed before the full set was run and were not tuned. Two robustness checks repeat the main contrasts on subsets: the 33 objects placed by the scale rule in both scenes, and the 12 pilot objects under the pilot's placement by eye versus the full set's placement by rule.
+
+\subsection{Results}
+\label{sec:results}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Detection of the 45 analyzed objects in each version: original (O), congruent or incongruent scene (C, I), hard or blended paste (H, B). Correct, missed and misclassified count images out of 45; the last two columns give the median target score $s$ and the mean log-odds target score $\ell$.}
+  \label{tab:versions}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Detector & Version & Correct & Missed & Miscl. & Median $s$ & Mean $\ell$ \\
+    \midrule
+    Faster R-CNN & O  & 45 & 0  & 0 & 0.998 & 5.86 \\
+                 & CH & 41 & 2  & 2 & 0.995 & 4.29 \\
+                 & CB & 42 & 2  & 1 & 0.995 & 4.33 \\
+                 & IH & 41 & 1  & 3 & 0.994 & 4.34 \\
+                 & IB & 43 & 1  & 1 & 0.995 & 4.24 \\
+    \midrule
+    YOLO26m      & O  & 45 & 0  & 0 & 0.926 & 2.23 \\
+                 & CH & 42 & 3  & 0 & 0.950 & 2.30 \\
+                 & CB & 40 & 4  & 1 & 0.880 & 1.42 \\
+                 & IH & 40 & 2  & 3 & 0.955 & 2.10 \\
+                 & IB & 34 & 10 & 1 & 0.885 & 0.44 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Mean per-object contrasts in log-odds target score (Eqs.~\eqref{eq:scene}--\eqref{eq:cost}) over 45 objects, with 95\% bootstrap intervals. Negative values support H1--H3. ``Neg.'' counts the objects with a negative contrast.}
+  \label{tab:contrasts}
+  \begin{tabular}{@{}llrcr@{}}
+    \toprule
+    Contrast & Detector & Mean & 95\% interval & Neg. \\
+    \midrule
+    Scene (H1)       & Faster R-CNN & $-0.02$ & $[-0.44,\ 0.41]$ & 22 \\
+                     & YOLO26m      & $-0.59$ & $[-1.29,\ 0.08]$ & 24 \\
+    Paste (H2)       & Faster R-CNN & $+0.04$ & $[-0.09,\ 0.16]$ & 18 \\
+                     & YOLO26m      & $+1.27$ & $[0.89,\ 1.69]$  & 2  \\
+    Interaction (H3) & Faster R-CNN & $+0.14$ & $[-0.07,\ 0.36]$ & 20 \\
+                     & YOLO26m      & $+0.77$ & $[-0.09,\ 1.67]$ & 15 \\
+    Paste cost       & Faster R-CNN & $-1.54$ & $[-2.06,\ -1.03]$ & 33 \\
+                     & YOLO26m      & $-0.81$ & $[-1.30,\ -0.38]$ & 26 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Alternative to Tab. 3: the same estimates as a figure. To use it, copy outputs/full/figures/h1_h3_intervals.png to figures/ and uncomment.
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=\linewidth]{figures/h1_h3_intervals.png}
+%   \caption{Mean per-object contrasts in log-odds target score over 45 objects, with 95\% bootstrap intervals. Negative values mean a lower score in the first condition named.}
+%   \label{fig:intervals}
+% \end{figure}
+
+\paragraph{Detection in each version.} Tab.~\ref{tab:versions} summarizes each version. Both detectors still found most pasted objects. Faster R-CNN named the right class in 41--43 of 45 edited images in each condition, and YOLO26m in 34--42. Faster R-CNN's scores are saturated: its median target score stays between 0.994 and 0.995 in every edited condition, while its mean log-odds falls from 5.86 on the originals to between 4.24 and 4.34. YOLO26m's scores are lower and vary more, and its weakest condition is incongruent--blended, with 34 of 45 correct and 10 misses.
+
+\paragraph{Scene congruity (H1).} The incongruent scene changed Faster R-CNN's target score by $-0.02$ [$-0.44$, $0.41$] on average, with 22 of 45 objects scoring lower. For YOLO26m the estimate was $-0.59$ [$-1.29$, $0.08$], which cuts the odds of the true class by about 45\%, with 24 of 45 objects scoring lower. Both intervals include zero, so the data do not support H1 for either detector, although YOLO26m's estimate points in the predicted direction.
+
+\paragraph{Edit quality (H2).} The paste edge made no measurable difference to Faster R-CNN ($+0.04$ [$-0.09$, $0.16$]). For YOLO26m, the hard paste scored higher than the blended one by $1.27$ [$0.89$, $1.69$], about 3.6 times the odds, and only 2 of 45 objects scored lower with the hard paste. This is the opposite of H2: the edit we designed as the better one is the one YOLO26m recognizes worse.
+
+\paragraph{Interaction (H3).} Both interaction estimates are positive, $+0.14$ [$-0.07$, $0.36$] for Faster R-CNN and $+0.77$ [$-0.09$, $1.67$] for YOLO26m, so if anything the incongruent scene lowered the score more with the blended paste than with the hard one. For YOLO26m, the incongruent scene changed the score by $-0.20$ with a hard paste and by $-0.97$ with a blended one. Both intervals include zero, and H3 is not supported.
+
+\paragraph{Cost of pasting.} Pasting an object into a congruent scene with a blended edge lowered its target score by $1.54$ [$1.03$, $2.06$] for Faster R-CNN (33 of 45 objects lower) and by $0.81$ [$0.38$, $1.30$] for YOLO26m (26 of 45). Both intervals exclude zero, so these are the clearest effects in our data. For YOLO26m the cost comes with the blended edge: in a congruent scene, its mean log-odds with a hard paste (2.30) is no lower than on the original photos (2.23; Tab.~\ref{tab:versions}).
+
+% =============================================================================
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Robustness of the scene effect}
+\label{sec:robust}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/h1_slope.png}
+  \caption{Target score of each analyzed object in its congruent and incongruent scene, averaged over the hard and blended pastes, on a log-odds axis labeled in probabilities. Gray lines are objects; the colored line is the mean. Objects move in both directions, and YOLO26m's mean drop comes from a minority of objects whose scores fall sharply.}
+  \label{fig:slope}
+\end{figure}
+
+\paragraph{Variation between objects.} Fig.~\ref{fig:slope} shows that the scene effect is not a uniform shift. For both detectors, roughly half the objects score lower in the incongruent scene and half higher (22 and 23 of 45 for Faster R-CNN, 24 and 21 for YOLO26m). YOLO26m's negative mean comes from a few objects whose scores fall sharply, several of them to near the floor of the scale.
+
+\paragraph{Placement method.} The source-position fallback placed all eight toilets in their congruent scene and four fire hydrants in at least one scene (Sec.~\ref{sec:placement}). We restricted the analysis to the 33 objects placed by the scale rule in both scenes. YOLO26m's scene effect then shrinks from $-0.59$ to $-0.24$ [$-1.00$, $0.48$], and Faster R-CNN's stays near zero at $+0.04$ [$-0.49$, $0.57$]. The paste effect does not change: $+1.34$ [$0.86$, $1.86$] for YOLO26m and $+0.01$ [$-0.11$, $0.14$] for Faster R-CNN. Part of YOLO26m's scene effect therefore comes from objects whose two scene conditions also differ in how the object was placed.
+
+\paragraph{Categories.} YOLO26m's scene effect is concentrated in three categories: ovens ($-2.08$, mean over 8 objects), toilets ($-1.41$) and fire hydrants ($-1.04$). TVs moved the other way ($+0.92$), and refrigerators and motorcycles barely changed ($+0.19$ each). Faster R-CNN's category means range from $-0.62$ for ovens to $+0.47$ for TVs. Toilets and fire hydrants are the two categories with fallback placements, but ovens were all placed by the scale rule and show the largest drop for both detectors. With 6 to 8 objects per category, these means are noisy.
+
+\paragraph{Placement by eye versus by rule.} For the 12 pilot objects, the scene effect depends strongly on which hosts are used. Faster R-CNN's estimate is $-0.13$ [$-0.83$, $0.59$] with the hosts the pilot picked by eye, and $+0.81$ [$-0.06$, $1.69$] with the hosts the full set picked by rule. YOLO26m's moves from $+0.07$ to $+0.23$. The paste effect, with the same outward-feather paste in both runs, is stable: $+0.76$ [$0.53$, $1.03$] by eye and $+0.65$ [$0.23$, $1.06$] by rule for YOLO26m, and $+0.11$ and $+0.12$ for Faster R-CNN. The paste effect is thus a consistent property of the edge, while the scene effect depends on the particular host.
+
+\subsection{The blended edge and YOLO26m}
+\label{sec:pasteeffect}
+
+\paragraph{What lowers YOLO26m's score.} With the outward feather, every object pixel of the hard paste is also in the blended paste (Eq.~\eqref{eq:blend}). YOLO26m's lower score on the blended paste must therefore come from the band under 3\,px wide around the object: either the softened contour itself, or the faint rim of the source photo's background that the band can carry. The inward feather of our first pilot, which faded the object's own outer pixels instead, also lowered YOLO26m's score, for all 12 objects. In both versions, a softer edge lowered YOLO26m's confidence. This suggests that YOLO26m uses the sharp contour as evidence for the object, rather than being misled by it as an artifact. This fits Zhang et al.'s observation that their model's attention on target objects concentrates on object edges~\cite{zhang2020putting}. Faster R-CNN was indifferent to the outward feather ($+0.04$), and the inward one lowered its score for only 9 of 12 objects. Our data cannot tell whether this difference between the detectors comes from their architectures or from their training. Either way, the edit we designed as the higher-quality one is the worse one for YOLO26m: what makes an edit look more natural need not make it easier for a detector.
+
+\paragraph{Where the paste cost comes from.} For Faster R-CNN, pasting lowers the target score by about 1.5 in log-odds whatever the edge (congruent--hard $-1.57$ and congruent--blended $-1.54$ relative to the original), and whatever the scene type ($\Delta^{\text{scene}} \approx 0$). The cost must therefore come from something else that changes when an object leaves its own photo. Zhang et al. suggest erroneous relative size, unnatural boundaries, or contextual cues specific to each image~\cite{zhang2020putting}. Our placement rule addresses size, and our edge manipulation addresses the boundary. That leaves cues specific to the source photo, such as shadows, contact with the ground, lighting and the particular objects around the original position, which we did not vary separately. For YOLO26m, the hard paste in a congruent scene scored as high as the original ($+0.07$ in mean log-odds), so YOLO26m's paste cost is the cost of the blended edge.
+
+\subsection{When does the scene matter?}
+\label{sec:interaction}
+
+H3 expected the scene to matter more for the worse edit. For YOLO26m, the incongruent scene lowered the score by 0.20 with a hard paste and by 0.97 with a blended one. If we judge the edits by YOLO26m's own scores rather than by our design, the blended paste is the condition with the weaker evidence for the object, and the scene mattered more there. Context counting for more when the object's own evidence is weaker parallels Zhang et al.'s finding that context helps most for small objects~\cite{zhang2020putting}. Our interaction interval includes zero, however, so this pattern is a hypothesis for future work rather than a finding.
+
+\subsection{Failure cases}
+\label{sec:failures}
+
+Across its 180 edited images, Faster R-CNN failed on 13 (6 misses and 7 misclassifications) and YOLO26m on 24 (19 misses and 5 misclassifications). Of YOLO26m's 19 misses, 14 are blended pastes, 10 of them in incongruent scenes. The wrong labels are mostly visually similar classes. A TV was called a laptop (three versions of one TV by Faster R-CNN, and one of another by YOLO26m) and, on a street, a bench. Ovens were called a suitcase, a TV or, on a street, a surfboard, and a toilet was called a vase or a bowl. To test whether the scene pulls labels toward itself, we say a class belongs to a scene type if it is annotated in at least 10\% of that type's caption-confirmed images. Of the eight misclassifications in incongruent scenes, two wrong labels belong to the host scene (YOLO26m: an oven in a bedroom called a suitcase, and a toilet in a kitchen called a bowl). One belongs to the object's home scene (Faster R-CNN: a TV in a bathroom called a laptop), and five to neither. With so few cases, we find no sign that the scene pulled the labels toward itself. The largest single failure is the fire hydrant of Fig.~\ref{fig:versions}, one of the fallback objects. In a living room, YOLO26m's target score fell from 0.86--0.97 on the street to 0.01--0.02, while Faster R-CNN's stayed between 0.988 and 0.997.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\paragraph{Edited images are not natural images.} Like prior work~\cite{zhang2020putting,acharya2022detecting}, we build OOC images by cut-and-paste, and a pasted object can carry traces of its own photo that a detector could pick up. These include a seam at its boundary; color, lighting, blur, noise or lens effects such as chromatic aberration that differ from the host's; and the lack of a shadow or of contact with the ground. % TODO cite: optionally add an image-forensics source showing that splicing leaves detectable traces of this kind.
+These traces are the same in the congruent and incongruent versions of an object, so they cancel in the scene and interaction contrasts. They are, however, part of the paste cost, and we cannot rule out that a detector responds to them. OOC images also depart, by construction, from the distribution of natural images on which detectors are trained, and works define ``out of context'' differently~\cite{choi2012context,acharya2022detecting}. Other ways of making OOC images trade these problems for others. Rendered scenes such as OCD~\cite{bomatter2021pigs} control the scene fully but are synthetic, which creates a domain shift from COCO's natural images~\cite{acharya2022detecting}. Diffusion inpainting as in COinCO~\cite{yang2026coinco} blends the object into the scene but generates a new object, so the object's pixels are not held fixed. Repeating our within-object design on such images would test whether our findings hold for edits closer to natural images.
+
+\paragraph{Edit quality covers only the boundary.} We vary only the edge, and with the outward feather the blended band can carry a faint rim of the source background. Lighting, shadows and scale were held equal rather than varied, so our results say nothing about how those aspects of edit quality affect detection. We also have not yet collected human ratings of edit quality and congruity, which would check that the blended paste looks like the better edit and that the incongruent scenes look incongruent.
+
+\paragraph{Congruity is binary, coarse and relative to COCO.} We assign congruity by scene type, from caption keywords, so it is all-or-nothing and inherits any errors in the captions. Some pairings are more incongruent than others: a refrigerator in a bathroom is less strange than one on a street. The degree of incongruity is also hard to measure objectively. Congruity depends on the training data as well: our incongruent pairings are nearly absent from COCO (Sec.~\ref{sec:design}), but a detector trained on more varied data may have seen them.
+
+\paragraph{Other objects in the scene.} Context comes not only from the scene type but from the other objects in it~\cite{acharya2022detecting,rosenfeld2018elephant}. Hosts differ in how many objects they contain and which ones, so some scenes may offer more context than others. Drawing congruent and incongruent hosts from the same scene types and recording local luminance and contrast reduce this source of variation, but do not remove it.
+
+\paragraph{Object size and saturation.} Zhang et al. found contextual facilitation strongest for small objects~\cite{zhang2020putting}. Our objects are at least 96\,px on a side (median about $150\times200$\,px), so that they could be cut out cleanly, and Faster R-CNN's scores on them are close to saturated. Scene effects may be larger for small objects than what we measured.
+
+\paragraph{Placement.} The fallback placed 13 of 96 objects, including every toilet's congruent version, and Sec.~\ref{sec:robust} shows that part of YOLO26m's scene effect depends on these objects.
+
+\paragraph{Sample size and scope.} With 45 objects from six categories, our intervals are wide, especially for the interaction. Our categories are limited to objects that can stand plausibly in other scenes, which excludes large outdoor categories, and we test two detectors.
+
+\paragraph{Other manipulations of context.} We change only the scene type. Prior work also blurs or removes the background around an object and changes its size relative to the scene~\cite{zhang2020putting,acharya2022detecting}; we did not study these manipulations.
+
+\paragraph{No attribution maps.} We infer what drives each detector from its scores alone. Attribution methods such as Grad-CAM~\cite{selvaraju2017gradcam} highlight the image regions behind a prediction, and could show directly whether a detector relies on the scene, the object or its boundary. We did not apply them, and we did not review how well they work for detectors.
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Findings.} We asked whether a detector's sensitivity to an object's scene can be separated from its sensitivity to the edit that put the object there. Holding each object's pixels and size fixed, we found no reliable effect of scene congruity for either detector over 45 objects. Faster R-CNN's estimate was near zero. YOLO26m's was negative but uncertain, concentrated in a few categories and partly in objects placed by our fallback rule. The edit, by contrast, had clear effects. YOLO26m scored a softly blended edge lower than a hard cut for nearly every object, and pasting lowered Faster R-CNN's confidence regardless of edge or scene. For these two detectors and these objects, effects of the edit were larger and more consistent than effects of the scene. Studies that build OOC images by editing should therefore measure the cost of the edit alongside the effect of the scene.
+
+\paragraph{Future work.} Human ratings of edit quality and congruity would check our manipulations and show whether perceived realism predicts detector confidence. Graded rather than binary congruity, smaller objects, where context matters most~\cite{zhang2020putting}, and more objects, categories and detectors would make the scene effect easier to detect. Varying shadows, contact with the ground and lighting one at a time would show where Faster R-CNN's paste cost comes from. The edits discussed in Sec.~\ref{sec:limitations}, which come closer to natural images, would show whether our findings carry over. Finally, attribution maps could show directly whether a detector attends to the scene, the object or its edge.
+
+% =============================================================================
+% BibTeX entries for every key cited above. Uncomment and paste into your .bib file.
+% The first six are papers already in your reference list; check them against your entries or rename the keys above to yours.
+% =============================================================================
+% @inproceedings{acharya2022detecting,
+%   title     = {Detecting Out-of-Context Objects Using Graph Contextual Reasoning Network},
+%   author    = {Acharya, Manoj and Roy, Anirban and Koneripalli, Kaushik and Jha, Susmit and Kanan, Christopher and Divakaran, Ajay},
+%   booktitle = {International Joint Conference on Artificial Intelligence (IJCAI)},
+%   pages     = {629--635},
+%   year      = {2022}
+% }
+% @inproceedings{lin2014microsoft,
+%   title     = {Microsoft {COCO}: Common Objects in Context},
+%   author    = {Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
+%   booktitle = {European Conference on Computer Vision (ECCV)},
+%   pages     = {740--755},
+%   year      = {2014}
+% }
+% @misc{merlo2025cooco,
+%   title         = {{COOCo}: Common Objects Out-of-Context -- Semantic Violation in Scenes: Investigating Multimodal Context in Referential Communication},
+%   author        = {Merlo, F. and Takmaz, E. and Chen, W. and Gatt, A.},
+%   year          = {2025},
+%   eprint        = {2506.22274},
+%   archivePrefix = {arXiv}
+% }
+% @inproceedings{roy2025zeroshot,
+%   title     = {Zero-Shot Detection of Out-of-Context Objects Using Foundation Models},
+%   author    = {Roy, Anirban and others},
+%   booktitle = {IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+%   pages     = {9168--9177},
+%   year      = {2025}
+% }
+% % TODO cite: fill in the full author list of roy2025zeroshot.
+% @inproceedings{yang2026coinco,
+%   title     = {Common Inpainted Objects In-N-Out of Context},
+%   author    = {Yang, Tianze and Jordan, Tyson and Sun, Ruitong and Liu, Ninghao and Sun, Jin},
+%   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+%   year      = {2026}
+% }
+% @inproceedings{zhang2020putting,
+%   title     = {Putting Visual Object Recognition in Context},
+%   author    = {Zhang, Mengmi and Tseng, Claire and Kreiman, Gabriel},
+%   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+%   pages     = {12985--12994},
+%   year      = {2020}
+% }
+% @article{biederman1982scene,
+%   title   = {Scene Perception: Detecting and Judging Objects Undergoing Relational Violations},
+%   author  = {Biederman, Irving and Mezzanotte, Robert J. and Rabinowitz, Jan C.},
+%   journal = {Cognitive Psychology},
+%   volume  = {14},
+%   number  = {2},
+%   pages   = {143--177},
+%   year    = {1982}
+% }
+% @article{oliva2007role,
+%   title   = {The Role of Context in Object Recognition},
+%   author  = {Oliva, Aude and Torralba, Antonio},
+%   journal = {Trends in Cognitive Sciences},
+%   volume  = {11},
+%   number  = {12},
+%   pages   = {520--527},
+%   year    = {2007}
+% }
+% @inproceedings{beery2018recognition,
+%   title     = {Recognition in Terra Incognita},
+%   author    = {Beery, Sara and Van Horn, Grant and Perona, Pietro},
+%   booktitle = {European Conference on Computer Vision (ECCV)},
+%   pages     = {456--473},
+%   year      = {2018}
+% }
+% @article{rosenfeld2018elephant,
+%   title   = {The Elephant in the Room},
+%   author  = {Rosenfeld, Amir and Zemel, Richard and Tsotsos, John K.},
+%   journal = {arXiv preprint arXiv:1808.03305},
+%   year    = {2018}
+% }
+% @article{choi2012context,
+%   title   = {Context Models and Out-of-Context Objects},
+%   author  = {Choi, Myung Jin and Torralba, Antonio and Willsky, Alan S.},
+%   journal = {Pattern Recognition Letters},
+%   volume  = {33},
+%   number  = {7},
+%   pages   = {853--862},
+%   year    = {2012}
+% }
+% @article{bomatter2021pigs,
+%   title   = {When Pigs Fly: Contextual Reasoning in Synthetic and Natural Scenes},
+%   author  = {Bomatter, Philipp and Zhang, Mengmi and Karev, Dimitar and Madan, Spandan and Tseng, Claire and Kreiman, Gabriel},
+%   journal = {arXiv preprint arXiv:2104.02215},
+%   year    = {2021}
+% }
+% % TODO cite: check whether to cite the ICCV 2021 version of bomatter2021pigs instead of the arXiv preprint (Acharya et al. cite the preprint).
+% @inproceedings{dvornik2018modeling,
+%   title     = {Modeling Visual Context is Key to Augmenting Object Detection Datasets},
+%   author    = {Dvornik, Nikita and Mairal, Julien and Schmid, Cordelia},
+%   booktitle = {European Conference on Computer Vision (ECCV)},
+%   pages     = {364--380},
+%   year      = {2018}
+% }
+% @inproceedings{dwibedi2017cut,
+%   title     = {Cut, Paste and Learn: Surprisingly Easy Synthesis for Instance Detection},
+%   author    = {Dwibedi, Debidatta and Misra, Ishan and Hebert, Martial},
+%   booktitle = {IEEE International Conference on Computer Vision (ICCV)},
+%   pages     = {1301--1310},
+%   year      = {2017}
+% }
+% @article{perez2003poisson,
+%   title   = {Poisson Image Editing},
+%   author  = {P{\'e}rez, Patrick and Gangnet, Michel and Blake, Andrew},
+%   journal = {ACM Transactions on Graphics},
+%   volume  = {22},
+%   number  = {3},
+%   pages   = {313--318},
+%   year    = {2003}
+% }
+% @article{chen2015microsoft,
+%   title   = {Microsoft {COCO} Captions: Data Collection and Evaluation Server},
+%   author  = {Chen, Xinlei and Fang, Hao and Lin, Tsung-Yi and Vedantam, Ramakrishna and Gupta, Saurabh and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
+%   journal = {arXiv preprint arXiv:1504.00325},
+%   year    = {2015}
+% }
+% @inproceedings{ren2015faster,
+%   title     = {Faster {R-CNN}: Towards Real-Time Object Detection with Region Proposal Networks},
+%   author    = {Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
+%   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+%   year      = {2015}
+% }
+% @inproceedings{he2016deep,
+%   title     = {Deep Residual Learning for Image Recognition},
+%   author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+%   booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+%   pages     = {770--778},
+%   year      = {2016}
+% }
+% @inproceedings{lin2017feature,
+%   title     = {Feature Pyramid Networks for Object Detection},
+%   author    = {Lin, Tsung-Yi and Doll{\'a}r, Piotr and Girshick, Ross and He, Kaiming and Hariharan, Bharath and Belongie, Serge},
+%   booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+%   pages     = {2117--2125},
+%   year      = {2017}
+% }
+% @article{li2021benchmarking,
+%   title   = {Benchmarking Detection Transfer Learning with Vision Transformers},
+%   author  = {Li, Yanghao and Xie, Saining and Chen, Xinlei and Doll{\'a}r, Piotr and He, Kaiming and Girshick, Ross},
+%   journal = {arXiv preprint arXiv:2111.11429},
+%   year    = {2021}
+% }
+% @misc{ultralytics,
+%   author       = {{Ultralytics}},
+%   title        = {Ultralytics {YOLO}},
+%   howpublished = {\url{https://github.com/ultralytics/ultralytics}},
+%   note         = {Python package, version 8.4.228; YOLO26m weights}
+% }
+% % TODO cite: add the year and, if Ultralytics publishes one, the official citation for YOLO26.
+% @misc{torchvision2016,
+%   author       = {{TorchVision maintainers and contributors}},
+%   title        = {{TorchVision}: {PyTorch}'s Computer Vision Library},
+%   howpublished = {\url{https://github.com/pytorch/vision}},
+%   year         = {2016}
+% }
+% @inproceedings{paszke2019pytorch,
+%   title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+%   author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and others},
+%   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+%   pages     = {8024--8035},
+%   year      = {2019}
+% }
+% @article{bradski2000opencv,
+%   title   = {The {OpenCV} Library},
+%   author  = {Bradski, Gary},
+%   journal = {Dr. Dobb's Journal of Software Tools},
+%   year    = {2000}
+% }
+% @book{efron1993bootstrap,
+%   title     = {An Introduction to the Bootstrap},
+%   author    = {Efron, Bradley and Tibshirani, Robert J.},
+%   publisher = {Chapman \& Hall},
+%   year      = {1993}
+% }
+% @inproceedings{selvaraju2017gradcam,
+%   title     = {Grad-{CAM}: Visual Explanations from Deep Networks via Gradient-Based Localization},
+%   author    = {Selvaraju, Ramprasaath R. and Cogswell, Michael and Das, Abhishek and Vedantam, Ramakrishna and Parikh, Devi and Batra, Dhruv},
+%   booktitle = {IEEE International Conference on Computer Vision (ICCV)},
+%   pages     = {618--626},
+%   year      = {2017}
+% }

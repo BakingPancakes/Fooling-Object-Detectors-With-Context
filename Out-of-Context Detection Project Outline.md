@@ -166,7 +166,14 @@ A host:
 - leaves the pasted object off other annotated objects as far as possible;
 - is used once in the whole set.
 
-**Placement rule.** The object is never resized, so its fixed pixel size must be a plausible real size in the host. Host objects of known real height give the host's scale and its ground line: a standing person (1.7 m), chair (0.9 m), couch, bench, car, bicycle, motorcycle, refrigerator, oven, toilet or fire hydrant. A host qualifies when the object's implied real height there is within ×0.7–1.4 of its category's typical height (refrigerator 1.75 m, oven 0.9 m, toilet 0.75 m, fire hydrant 0.75 m, tv 0.5 m, motorcycle 1.1 m). The object then stands on the ground line of the best-matching reference, at the horizontal position that overlaps annotated host objects least. Every pilot category stands on the floor or ground; TVs too, since a TV raised to stand height with no stand under it looks like it floats. From each object's qualifying hosts, the final host is picked by eye. Where no host qualifies, the position is set by hand: in the pilot, toilets in bathrooms, because a bathroom without a toilet rarely contains a reference object.
+**Placement rule.** The object is never resized, so its fixed pixel size must be a plausible real size in the host. Host objects of known real height give the host's scale and its ground line: a standing person (1.7 m), chair (0.9 m), couch, bench, car, bicycle, motorcycle, refrigerator, oven, toilet or fire hydrant. A host qualifies when the object's implied real height there is within ×0.7–1.4 of its category's typical height (refrigerator 1.75 m, oven 0.9 m, toilet 0.75 m, fire hydrant 0.75 m, tv 0.5 m, motorcycle 1.1 m). The object then stands on the ground line of the best-matching reference, at the horizontal position that overlaps annotated host objects least. Every pilot category stands on the floor or ground; TVs too, since a TV raised to stand height with no stand under it looks like it floats. In the pilot, the final host was picked by eye from each object's qualifying hosts, and toilets in bathrooms were placed by hand, because a bathroom without a toilet rarely contains a reference object.
+
+**Full set: placement by rule only.** The full set (`02b_full_set`) makes no choice by eye, so any effect we measure can't come from hand-picked scenes:
+
+- **Objects.** The pilot's 12 objects come first, so the same objects can be compared under both placements. The rest are usable objects in seeded random order, skipping the pilot's rejects and gray source photos. Objects within 60% of the frame go first; when a category runs short (fire hydrant, motorcycle), the next-smallest are added.
+- **Hosts.** The host is the first eligible host, in seeded random order, that passes the scale rule. A category's objects alternate between its scene types.
+- **Fallback.** When no host of any allowed scene type passes the scale rule, the object keeps the position it had in its own photo, in the eligible host where that spot overlaps annotated objects least. The host is fitted to the source photo's size, so the object's place and size in the frame don't change.
+- **Method.** `placements.csv` records the method for each placement, and the analysis checks H1 without the fallback objects.
 
 For every paste, we record the brightness and contrast of a ring of host pixels around the object. This lets us check that congruent and incongruent placements are comparable.
 
@@ -220,15 +227,15 @@ The choices are stored as small CSV files in Git, and a notebook renders the ima
 | Step | Notebook | Writes |
 | --- | --- | --- |
 | 1. Audit categories and scenes | `01_data_audit` | Counts |
-| 2. Choose objects and hosts | `02_data_creation` | `objects.csv`, `scenes.csv` |
-| 3. Choose positions (scale rule, checked by eye) | `02_data_creation` | `placements.csv` |
-| 4. Render the five versions | `02_data_creation` | Images, `manifest.csv` |
+| 2. Choose objects and hosts | `02_data_creation` (pilot, by eye); `02b_full_set` (full set, by rule) | `objects.csv`, `scenes.csv` |
+| 3. Choose positions (scale rule) | `02_data_creation`; `02b_full_set` | `placements.csv` |
+| 4. Render the five versions | `02_data_creation`; `02b_full_set` | Images, `manifest.csv` |
 | 5. Run both detectors | `03_inference` | `detections.csv`, `versions.json` |
 | 6. Apply the prediction rule | `03_inference` | `predictions.csv` |
 | 7. Rate images | `04_ratings` | `ratings.csv` |
 | 8. Analyze | `05_analysis` | `results_h1_h3.csv`, figures |
 
-Each run writes to its own folder, `outputs/<run>/` (`outputs/pilot/` for the pilot); every notebook has a `RUN` setting at the top. Rendered images are kept out of Git and can be rebuilt by running `02_data_creation`.
+Each run writes to its own folder, `outputs/<run>/`: `outputs/pilot/` for the pilot and `outputs/full/` for the full set. `03_inference` and `05_analysis` read the run named by the `OOC_RUN` environment variable, `full` by default. Rendered images are kept out of Git and can be rebuilt by running the run's 02 notebook.
 
 There are two gates:
 

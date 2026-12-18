@@ -1,0 +1,241 @@
+image_id,file,object_id,source_image_id,scene_image_id,scene_type,scene_condition,paste_condition,category,box_x1,box_y1,box_x2,box_y2,bg_luminance,bg_contrast
+5382f6,images/5382f6.png,refrigerator_1,536947,536947,unlabeled,original,none,refrigerator,294,135,408,348,124.6,65.24
+36d4d3,images/36d4d3.png,refrigerator_1,536947,173008,kitchen,congruent,hard,refrigerator,524,177,638,390,90.01,61.49
+deb6c9,images/deb6c9.png,refrigerator_1,536947,173008,kitchen,congruent,blended,refrigerator,524,177,638,390,90.01,61.49
+705713,images/705713.png,refrigerator_1,536947,241602,bathroom,incongruent,hard,refrigerator,312,182,426,395,157.23,17.33
+bd5b29,images/bd5b29.png,refrigerator_1,536947,241602,bathroom,incongruent,blended,refrigerator,312,182,426,395,157.23,17.33
+36653d,images/36653d.png,refrigerator_2,135561,135561,kitchen,original,none,refrigerator,249,280,404,471,82.75,45.67
+e1d94a,images/e1d94a.png,refrigerator_2,135561,34873,kitchen,congruent,hard,refrigerator,20,81,175,272,154.36,29.32
+f9573e,images/f9573e.png,refrigerator_2,135561,34873,kitchen,congruent,blended,refrigerator,20,81,175,272,154.36,29.32
+a3ca81,images/a3ca81.png,refrigerator_2,135561,138639,street,incongruent,hard,refrigerator,220,271,375,462,77.39,30.39
+f1be1c,images/f1be1c.png,refrigerator_2,135561,138639,street,incongruent,blended,refrigerator,220,271,375,462,77.39,30.39
+cbb80b,images/cbb80b.png,refrigerator_3,30213,30213,kitchen,original,none,refrigerator,492,114,634,350,100.61,70.92
+eb62d8,images/eb62d8.png,refrigerator_3,30213,458663,kitchen,congruent,hard,refrigerator,360,127,502,363,91.81,36.94
+94d007,images/94d007.png,refrigerator_3,30213,458663,kitchen,congruent,blended,refrigerator,360,127,502,363,91.81,36.94
+d178ca,images/d178ca.png,refrigerator_3,30213,268831,bathroom,incongruent,hard,refrigerator,436,99,578,335,191.36,28.32
+0cbd37,images/0cbd37.png,refrigerator_3,30213,268831,bathroom,incongruent,blended,refrigerator,436,99,578,335,191.36,28.32
+26f047,images/26f047.png,refrigerator_4,74209,74209,kitchen,original,none,refrigerator,4,99,111,258,108.82,68.33
+dfb807,images/dfb807.png,refrigerator_4,74209,458768,kitchen,congruent,hard,refrigerator,304,233,411,392,192.95,45.46
+77f5ae,images/77f5ae.png,refrigerator_4,74209,458768,kitchen,congruent,blended,refrigerator,304,233,411,392,192.95,45.46
+fa3036,images/fa3036.png,refrigerator_4,74209,376284,street,incongruent,hard,refrigerator,532,48,639,207,163.67,68.44
+1fef66,images/1fef66.png,refrigerator_4,74209,376284,street,incongruent,blended,refrigerator,532,48,639,207,163.67,68.44
+718b99,images/718b99.png,refrigerator_5,221708,221708,kitchen,original,none,refrigerator,135,174,238,351,114.06,57.27
+1cc917,images/1cc917.png,refrigerator_5,221708,519569,kitchen,congruent,hard,refrigerator,0,207,103,384,174.66,53.33
+0c459d,images/0c459d.png,refrigerator_5,221708,519569,kitchen,congruent,blended,refrigerator,0,207,103,384,174.66,53.33
+2f3c0d,images/2f3c0d.png,refrigerator_5,221708,34760,bathroom,incongruent,hard,refrigerator,348,301,451,478,82.82,29.13
+1cd9b3,images/1cd9b3.png,refrigerator_5,221708,34760,bathroom,incongruent,blended,refrigerator,348,301,451,478,82.82,29.13
+a725c4,images/a725c4.png,refrigerator_6,802,802,kitchen,original,none,refrigerator,247,187,409,539,112.64,55.13
+9a64a8,images/9a64a8.png,refrigerator_6,802,481386,kitchen,congruent,hard,refrigerator,260,230,422,582,144.9,51.85
+587440,images/587440.png,refrigerator_6,802,481386,kitchen,congruent,blended,refrigerator,260,230,422,582,144.9,51.85
+d823aa,images/d823aa.png,refrigerator_6,802,402774,street,incongruent,hard,refrigerator,260,271,422,623,105.82,20.44
+242abc,images/242abc.png,refrigerator_6,802,402774,street,incongruent,blended,refrigerator,260,271,422,623,105.82,20.44
+ad7399,images/ad7399.png,refrigerator_7,186980,186980,kitchen,original,none,refrigerator,19,147,155,360,144.21,45.68
+dc5394,images/dc5394.png,refrigerator_7,186980,308799,kitchen,congruent,hard,refrigerator,0,211,136,424,100.19,64.63
+e3b41d,images/e3b41d.png,refrigerator_7,186980,308799,kitchen,congruent,blended,refrigerator,0,211,136,424,100.19,64.63
+75e102,images/75e102.png,refrigerator_7,186980,155154,bathroom,incongruent,hard,refrigerator,252,232,388,445,141.23,31.47
+12de57,images/12de57.png,refrigerator_7,186980,155154,bathroom,incongruent,blended,refrigerator,252,232,388,445,141.23,31.47
+e017e4,images/e017e4.png,refrigerator_8,540502,540502,kitchen,original,none,refrigerator,71,113,215,357,149.18,45.01
+e42080,images/e42080.png,refrigerator_8,540502,173302,kitchen,congruent,hard,refrigerator,52,117,196,361,81.25,55.14
+f03ea0,images/f03ea0.png,refrigerator_8,540502,173302,kitchen,congruent,blended,refrigerator,52,117,196,361,81.25,55.14
+c8e244,images/c8e244.png,refrigerator_8,540502,142324,street,incongruent,hard,refrigerator,488,182,632,426,65.92,44.7
+5c3747,images/5c3747.png,refrigerator_8,540502,142324,street,incongruent,blended,refrigerator,488,182,632,426,65.92,44.7
+6b554b,images/6b554b.png,oven_1,429598,429598,kitchen,original,none,oven,331,184,490,316,80.14,51.24
+70feb0,images/70feb0.png,oven_1,429598,199771,kitchen,congruent,hard,oven,184,189,343,321,91.49,76.12
+50d575,images/50d575.png,oven_1,429598,199771,kitchen,congruent,blended,oven,184,189,343,321,91.49,76.12
+085fb0,images/085fb0.png,oven_1,429598,333237,bedroom,incongruent,hard,oven,480,182,639,314,127.93,57.08
+04e04c,images/04e04c.png,oven_1,429598,333237,bedroom,incongruent,blended,oven,480,182,639,314,127.93,57.08
+51ebcf,images/51ebcf.png,oven_2,447169,447169,kitchen,original,none,oven,5,244,241,468,156.83,70.9
+88210a,images/88210a.png,oven_2,447169,498463,kitchen,congruent,hard,oven,0,250,236,474,116.69,52.48
+ffec3a,images/ffec3a.png,oven_2,447169,498463,kitchen,congruent,blended,oven,0,250,236,474,116.69,52.48
+71bdc1,images/71bdc1.png,oven_2,447169,189226,street,incongruent,hard,oven,68,217,304,441,88.3,37.55
+bc7d6f,images/bc7d6f.png,oven_2,447169,189226,street,incongruent,blended,oven,68,217,304,441,88.3,37.55
+8251dc,images/8251dc.png,oven_3,30213,30213,kitchen,original,none,oven,24,196,174,304,96.24,69.05
+529d6f,images/529d6f.png,oven_3,30213,438774,kitchen,congruent,hard,oven,0,138,150,246,126.51,62.88
+d9a4ea,images/d9a4ea.png,oven_3,30213,438774,kitchen,congruent,blended,oven,0,138,150,246,126.51,62.88
+f47e72,images/f47e72.png,oven_3,30213,41872,bedroom,incongruent,hard,oven,480,266,630,374,86.26,47.23
+62f677,images/62f677.png,oven_3,30213,41872,bedroom,incongruent,blended,oven,480,266,630,374,86.26,47.23
+0daa5d,images/0daa5d.png,oven_4,472046,472046,kitchen,original,none,oven,359,326,580,418,159.57,75.7
+13eb0d,images/13eb0d.png,oven_4,472046,146457,kitchen,congruent,hard,oven,412,260,633,352,105.22,42.3
+853f40,images/853f40.png,oven_4,472046,146457,kitchen,congruent,blended,oven,412,260,633,352,105.22,42.3
+a8e414,images/a8e414.png,oven_4,472046,356387,street,incongruent,hard,oven,412,301,633,393,42.46,22.7
+a504e4,images/a504e4.png,oven_4,472046,356387,street,incongruent,blended,oven,412,301,633,393,42.46,22.7
+60230d,images/60230d.png,oven_5,226984,226984,kitchen,original,none,oven,286,173,401,347,91.0,40.17
+118395,images/118395.png,oven_5,226984,329219,kitchen,congruent,hard,oven,488,158,603,332,159.7,41.41
+d87702,images/d87702.png,oven_5,226984,329219,kitchen,congruent,blended,oven,488,158,603,332,159.7,41.41
+af6dfd,images/af6dfd.png,oven_5,226984,532901,bedroom,incongruent,hard,oven,0,248,115,422,116.35,56.3
+66a2a7,images/66a2a7.png,oven_5,226984,532901,bedroom,incongruent,blended,oven,0,248,115,422,116.35,56.3
+12c72a,images/12c72a.png,oven_6,175364,175364,kitchen,original,none,oven,433,234,572,351,85.37,46.24
+0542a3,images/0542a3.png,oven_6,175364,93437,kitchen,congruent,hard,oven,472,217,611,334,117.49,61.78
+b4d2e2,images/b4d2e2.png,oven_6,175364,93437,kitchen,congruent,blended,oven,472,217,611,334,117.49,61.78
+5d9a40,images/5d9a40.png,oven_6,175364,306893,street,incongruent,hard,oven,132,246,271,363,110.27,52.88
+cc5261,images/cc5261.png,oven_6,175364,306893,street,incongruent,blended,oven,132,246,271,363,110.27,52.88
+b264cc,images/b264cc.png,oven_7,445658,445658,kitchen,original,none,oven,141,184,291,397,90.26,56.78
+845ae4,images/845ae4.png,oven_7,445658,136355,kitchen,congruent,hard,oven,420,208,570,421,167.68,72.76
+a3d2c4,images/a3d2c4.png,oven_7,445658,136355,kitchen,congruent,blended,oven,420,208,570,421,167.68,72.76
+a579cc,images/a579cc.png,oven_7,445658,1993,bedroom,incongruent,hard,oven,116,203,266,416,99.02,74.95
+35093b,images/35093b.png,oven_7,445658,1993,bedroom,incongruent,blended,oven,116,203,266,416,99.02,74.95
+7357a6,images/7357a6.png,oven_8,446005,446005,kitchen,original,none,oven,304,172,409,327,111.79,62.86
+7ee767,images/7ee767.png,oven_8,446005,68833,kitchen,congruent,hard,oven,212,165,317,320,64.91,42.09
+9d30b8,images/9d30b8.png,oven_8,446005,68833,kitchen,congruent,blended,oven,212,165,317,320,64.91,42.09
+8c7cb0,images/8c7cb0.png,oven_8,446005,572956,street,incongruent,hard,oven,392,169,497,324,105.81,46.23
+c86d13,images/c86d13.png,oven_8,446005,572956,street,incongruent,blended,oven,392,169,497,324,105.81,46.23
+9cbd9c,images/9cbd9c.png,toilet_1,90108,90108,bathroom,original,none,toilet,528,257,635,419,55.38,27.51
+ab3263,images/ab3263.png,toilet_1,90108,239041,bathroom,congruent,hard,toilet,528,257,635,419,55.72,4.25
+8fb47a,images/8fb47a.png,toilet_1,90108,239041,bathroom,congruent,blended,toilet,528,257,635,419,55.72,4.25
+0830c4,images/0830c4.png,toilet_1,90108,168593,kitchen,incongruent,hard,toilet,404,284,511,446,79.64,28.81
+f1f934,images/f1f934.png,toilet_1,90108,168593,kitchen,incongruent,blended,toilet,404,284,511,446,79.64,28.81
+dce9d3,images/dce9d3.png,toilet_2,570736,570736,bathroom,original,none,toilet,142,350,272,553,116.76,60.17
+509fb0,images/509fb0.png,toilet_2,570736,266206,bathroom,congruent,hard,toilet,142,350,272,553,67.21,59.89
+5f9fea,images/5f9fea.png,toilet_2,570736,266206,bathroom,congruent,blended,toilet,142,350,272,553,67.21,59.89
+4332e5,images/4332e5.png,toilet_2,570736,360960,street,incongruent,hard,toilet,120,236,250,439,85.87,84.43
+bd432d,images/bd432d.png,toilet_2,570736,360960,street,incongruent,blended,toilet,120,236,250,439,85.87,84.43
+3800fa,images/3800fa.png,toilet_3,206271,206271,unlabeled,original,none,toilet,24,303,117,437,153.01,61.61
+a7d058,images/a7d058.png,toilet_3,206271,466085,bathroom,congruent,hard,toilet,24,303,117,437,93.98,36.9
+233dfa,images/233dfa.png,toilet_3,206271,466085,bathroom,congruent,blended,toilet,24,303,117,437,93.98,36.9
+831088,images/831088.png,toilet_3,206271,529568,kitchen,incongruent,hard,toilet,156,400,249,534,204.91,54.56
+b8574c,images/b8574c.png,toilet_3,206271,529568,kitchen,incongruent,blended,toilet,156,400,249,534,204.91,54.56
+15835f,images/15835f.png,toilet_4,237316,237316,bathroom,original,none,toilet,65,262,161,478,164.45,33.0
+ef9517,images/ef9517.png,toilet_4,237316,267670,bathroom,congruent,hard,toilet,65,262,161,478,98.33,14.53
+d3ab6c,images/d3ab6c.png,toilet_4,237316,267670,bathroom,congruent,blended,toilet,65,262,161,478,98.33,14.53
+894bf6,images/894bf6.png,toilet_4,237316,183709,street,incongruent,hard,toilet,12,275,108,491,29.91,33.7
+0876aa,images/0876aa.png,toilet_4,237316,183709,street,incongruent,blended,toilet,12,275,108,491,29.91,33.7
+d47b3c,images/d47b3c.png,toilet_5,569917,569917,bathroom,original,none,toilet,3,432,135,631,61.48,34.44
+91be87,images/91be87.png,toilet_5,569917,500464,bathroom,congruent,hard,toilet,3,432,135,631,85.05,22.04
+e1bb94,images/e1bb94.png,toilet_5,569917,500464,bathroom,congruent,blended,toilet,3,432,135,631,85.05,22.04
+7d49f8,images/7d49f8.png,toilet_5,569917,502732,kitchen,incongruent,hard,toilet,348,431,480,630,74.52,76.05
+808fe8,images/808fe8.png,toilet_5,569917,502732,kitchen,incongruent,blended,toilet,348,431,480,630,74.52,76.05
+fc85ac,images/fc85ac.png,toilet_6,446574,446574,bathroom,original,none,toilet,3,339,202,629,68.17,33.36
+335097,images/335097.png,toilet_6,446574,565045,bathroom,congruent,hard,toilet,3,339,202,629,90.89,27.61
+6f594b,images/6f594b.png,toilet_6,446574,565045,bathroom,congruent,blended,toilet,3,339,202,629,90.89,27.61
+4ab34e,images/4ab34e.png,toilet_6,446574,441468,street,incongruent,hard,toilet,32,301,231,591,159.63,61.05
+0b2dc7,images/0b2dc7.png,toilet_6,446574,441468,street,incongruent,blended,toilet,32,301,231,591,159.63,61.05
+b5921d,images/b5921d.png,toilet_7,394328,394328,bathroom,original,none,toilet,159,373,355,628,70.49,38.84
+4df318,images/4df318.png,toilet_7,394328,164637,bathroom,congruent,hard,toilet,159,373,355,628,95.53,31.2
+822374,images/822374.png,toilet_7,394328,164637,bathroom,congruent,blended,toilet,159,373,355,628,95.53,31.2
+7e994a,images/7e994a.png,toilet_7,394328,527750,kitchen,incongruent,hard,toilet,272,252,468,507,154.28,70.04
+e0face,images/e0face.png,toilet_7,394328,527750,kitchen,incongruent,blended,toilet,272,252,468,507,154.28,70.04
+e4510b,images/e4510b.png,toilet_8,348045,348045,unlabeled,original,none,toilet,240,410,360,593,124.53,52.26
+0fb707,images/0fb707.png,toilet_8,348045,491071,bathroom,congruent,hard,toilet,240,410,360,593,60.35,53.07
+0ef7cc,images/0ef7cc.png,toilet_8,348045,491071,bathroom,congruent,blended,toilet,240,410,360,593,60.35,53.07
+a1725a,images/a1725a.png,toilet_8,348045,150265,street,incongruent,hard,toilet,420,237,540,420,116.98,30.72
+895228,images/895228.png,toilet_8,348045,150265,street,incongruent,blended,toilet,420,237,540,420,116.98,30.72
+4847fb,images/4847fb.png,tv_1,240940,240940,unlabeled,original,none,tv,109,5,289,139,118.64,65.05
+ba8f93,images/ba8f93.png,tv_1,240940,60899,living room,congruent,hard,tv,0,314,180,448,50.32,31.62
+933841,images/933841.png,tv_1,240940,60899,living room,congruent,blended,tv,0,314,180,448,50.32,31.62
+7aa95e,images/7aa95e.png,tv_1,240940,42276,bathroom,incongruent,hard,tv,148,113,328,247,119.24,67.73
+919b02,images/919b02.png,tv_1,240940,42276,bathroom,incongruent,blended,tv,148,113,328,247,119.24,67.73
+2dcdf8,images/2dcdf8.png,tv_2,166521,166521,unlabeled,original,none,tv,391,280,498,378,65.75,45.42
+5c2311,images/5c2311.png,tv_2,166521,13729,living room,congruent,hard,tv,524,248,631,346,89.46,52.16
+8d3916,images/8d3916.png,tv_2,166521,13729,living room,congruent,blended,tv,524,248,631,346,89.46,52.16
+03778c,images/03778c.png,tv_2,166521,453841,street,incongruent,hard,tv,520,317,627,415,11.54,6.86
+332b8b,images/332b8b.png,tv_2,166521,453841,street,incongruent,blended,tv,520,317,627,415,11.54,6.86
+7e5c26,images/7e5c26.png,tv_3,148620,148620,unlabeled,original,none,tv,224,64,427,196,123.38,52.7
+5ed112,images/5ed112.png,tv_3,148620,509824,living room,congruent,hard,tv,4,220,207,352,126.03,81.23
+8305d3,images/8305d3.png,tv_3,148620,509824,living room,congruent,blended,tv,4,220,207,352,126.03,81.23
+0fe07a,images/0fe07a.png,tv_3,148620,462614,bathroom,incongruent,hard,tv,180,233,383,365,125.44,56.62
+4a0955,images/4a0955.png,tv_3,148620,462614,bathroom,incongruent,blended,tv,180,233,383,365,125.44,56.62
+292b1e,images/292b1e.png,tv_4,464476,464476,unlabeled,original,none,tv,283,43,444,205,34.98,22.62
+fb5c7a,images/fb5c7a.png,tv_4,464476,568584,living room,congruent,hard,tv,336,194,497,356,23.45,48.69
+3e8db9,images/3e8db9.png,tv_4,464476,568584,living room,congruent,blended,tv,336,194,497,356,23.45,48.69
+4799f4,images/4799f4.png,tv_4,464476,28993,street,incongruent,hard,tv,336,169,497,331,108.63,74.02
+a1614a,images/a1614a.png,tv_4,464476,28993,street,incongruent,blended,tv,336,169,497,331,108.63,74.02
+881a59,images/881a59.png,tv_5,316015,316015,unlabeled,original,none,tv,130,87,329,213,89.92,17.64
+4ac131,images/4ac131.png,tv_5,316015,379441,living room,congruent,hard,tv,84,267,283,393,75.89,46.03
+540fc6,images/540fc6.png,tv_5,316015,379441,living room,congruent,blended,tv,84,267,283,393,75.89,46.03
+6ed319,images/6ed319.png,tv_5,316015,201775,bathroom,incongruent,hard,tv,28,243,227,369,102.42,56.91
+1a61c9,images/1a61c9.png,tv_5,316015,201775,bathroom,incongruent,blended,tv,28,243,227,369,102.42,56.91
+c03b92,images/c03b92.png,tv_6,547144,547144,unlabeled,original,none,tv,434,143,550,255,150.88,54.22
+4d0cb2,images/4d0cb2.png,tv_6,547144,50828,bedroom,congruent,hard,tv,524,359,640,471,31.49,21.89
+4eb564,images/4eb564.png,tv_6,547144,50828,bedroom,congruent,blended,tv,524,359,640,471,31.49,21.89
+e5f903,images/e5f903.png,tv_6,547144,25393,street,incongruent,hard,tv,508,363,624,475,49.49,13.86
+1680f1,images/1680f1.png,tv_6,547144,25393,street,incongruent,blended,tv,508,363,624,475,49.49,13.86
+c2b744,images/c2b744.png,tv_7,26564,26564,unlabeled,original,none,tv,255,92,403,265,118.55,53.85
+99e8d5,images/99e8d5.png,tv_7,26564,106389,bedroom,congruent,hard,tv,404,193,552,366,98.98,53.35
+d4d811,images/d4d811.png,tv_7,26564,106389,bedroom,congruent,blended,tv,404,193,552,366,98.98,53.35
+9cd36d,images/9cd36d.png,tv_7,26564,389804,bathroom,incongruent,hard,tv,312,163,460,336,18.74,28.34
+1892d2,images/1892d2.png,tv_7,26564,389804,bathroom,incongruent,blended,tv,312,163,460,336,18.74,28.34
+4b7d51,images/4b7d51.png,tv_8,232088,232088,living room,original,none,tv,56,142,213,259,91.97,61.5
+f2e066,images/f2e066.png,tv_8,232088,473821,living room,congruent,hard,tv,8,334,165,451,44.01,34.6
+daa06a,images/daa06a.png,tv_8,232088,473821,living room,congruent,blended,tv,8,334,165,451,44.01,34.6
+8caba6,images/8caba6.png,tv_8,232088,453584,street,incongruent,hard,tv,68,229,225,346,132.9,68.68
+5e9b0e,images/5e9b0e.png,tv_8,232088,453584,street,incongruent,blended,tv,68,229,225,346,132.9,68.68
+fc8ac1,images/fc8ac1.png,fire_hydrant_1,441468,441468,street,original,none,fire hydrant,248,371,351,587,119.21,56.83
+0f25b6,images/0f25b6.png,fire_hydrant_1,441468,499622,street,congruent,hard,fire hydrant,0,256,103,472,182.47,41.3
+8b66d3,images/8b66d3.png,fire_hydrant_1,441468,499622,street,congruent,blended,fire hydrant,0,256,103,472,182.47,41.3
+be248c,images/be248c.png,fire_hydrant_1,441468,491216,kitchen,incongruent,hard,fire hydrant,204,351,307,567,46.11,30.18
+c007ee,images/c007ee.png,fire_hydrant_1,441468,491216,kitchen,incongruent,blended,fire hydrant,204,351,307,567,46.11,30.18
+f37370,images/f37370.png,fire_hydrant_2,417779,417779,street,original,none,fire hydrant,266,200,402,472,148.68,39.96
+4beee7,images/4beee7.png,fire_hydrant_2,417779,174482,street,congruent,hard,fire hydrant,20,206,156,478,129.07,27.02
+198209,images/198209.png,fire_hydrant_2,417779,174482,street,congruent,blended,fire hydrant,20,206,156,478,129.07,27.02
+5299eb,images/5299eb.png,fire_hydrant_2,417779,97337,living room,incongruent,hard,fire hydrant,136,207,272,479,68.87,43.8
+05bfe2,images/05bfe2.png,fire_hydrant_2,417779,97337,living room,incongruent,blended,fire hydrant,136,207,272,479,68.87,43.8
+e5e51a,images/e5e51a.png,fire_hydrant_3,138550,138550,street,original,none,fire hydrant,266,125,366,340,115.62,70.2
+4ba1aa,images/4ba1aa.png,fire_hydrant_3,138550,256192,street,congruent,hard,fire hydrant,4,206,104,421,73.21,37.49
+dc3456,images/dc3456.png,fire_hydrant_3,138550,256192,street,congruent,blended,fire hydrant,4,206,104,421,73.21,37.49
+1f7e01,images/1f7e01.png,fire_hydrant_3,138550,91615,kitchen,incongruent,hard,fire hydrant,344,159,444,374,121.53,38.33
+9d0eaf,images/9d0eaf.png,fire_hydrant_3,138550,91615,kitchen,incongruent,blended,fire hydrant,344,159,444,374,121.53,38.33
+e08f46,images/e08f46.png,fire_hydrant_4,171050,171050,unlabeled,original,none,fire hydrant,176,254,468,631,97.31,81.75
+304f71,images/304f71.png,fire_hydrant_4,171050,213255,street,congruent,hard,fire hydrant,184,254,476,631,93.32,78.75
+8d1f19,images/8d1f19.png,fire_hydrant_4,171050,213255,street,congruent,blended,fire hydrant,184,254,476,631,93.32,78.75
+bed135,images/bed135.png,fire_hydrant_4,171050,367569,living room,incongruent,hard,fire hydrant,176,254,468,631,105.93,66.77
+ad231a,images/ad231a.png,fire_hydrant_4,171050,367569,living room,incongruent,blended,fire hydrant,176,254,468,631,105.93,66.77
+6a0f2a,images/6a0f2a.png,fire_hydrant_5,79034,79034,unlabeled,original,none,fire hydrant,213,106,326,405,135.81,46.81
+476c68,images/476c68.png,fire_hydrant_5,79034,184611,street,congruent,hard,fire hydrant,4,176,117,475,67.54,56.73
+b7e635,images/b7e635.png,fire_hydrant_5,79034,184611,street,congruent,blended,fire hydrant,4,176,117,475,67.54,56.73
+180866,images/180866.png,fire_hydrant_5,79034,543581,living room,incongruent,hard,fire hydrant,72,90,185,389,88.74,63.17
+c48d9b,images/c48d9b.png,fire_hydrant_5,79034,543581,living room,incongruent,blended,fire hydrant,72,90,185,389,88.74,63.17
+46b0c3,images/46b0c3.png,fire_hydrant_6,87875,87875,unlabeled,original,none,fire hydrant,148,170,297,483,160.73,44.12
+0e7a25,images/0e7a25.png,fire_hydrant_6,87875,136715,street,congruent,hard,fire hydrant,448,170,597,483,98.58,78.6
+a92e97,images/a92e97.png,fire_hydrant_6,87875,136715,street,congruent,blended,fire hydrant,448,170,597,483,98.58,78.6
+746c15,images/746c15.png,fire_hydrant_6,87875,16958,living room,incongruent,hard,fire hydrant,148,170,297,483,38.26,38.59
+14d5b2,images/14d5b2.png,fire_hydrant_6,87875,16958,living room,incongruent,blended,fire hydrant,148,170,297,483,38.26,38.59
+c51d1a,images/c51d1a.png,fire_hydrant_7,15746,15746,unlabeled,original,none,fire hydrant,74,200,348,571,119.21,58.4
+ffe2ce,images/ffe2ce.png,fire_hydrant_7,15746,11615,street,congruent,hard,fire hydrant,74,200,348,571,107.85,53.04
+f8956c,images/f8956c.png,fire_hydrant_7,15746,11615,street,congruent,blended,fire hydrant,74,200,348,571,107.85,53.04
+9ea3cb,images/9ea3cb.png,fire_hydrant_7,15746,186980,kitchen,incongruent,hard,fire hydrant,144,261,418,632,122.56,49.29
+005c90,images/005c90.png,fire_hydrant_7,15746,186980,kitchen,incongruent,blended,fire hydrant,144,261,418,632,122.56,49.29
+35f4c9,images/35f4c9.png,fire_hydrant_8,165713,165713,street,original,none,fire hydrant,106,141,262,572,96.38,44.09
+2a5211,images/2a5211.png,fire_hydrant_8,165713,542073,street,congruent,hard,fire hydrant,106,141,262,572,115.09,59.63
+4c6cc9,images/4c6cc9.png,fire_hydrant_8,165713,542073,street,congruent,blended,fire hydrant,106,141,262,572,115.09,59.63
+54ddbd,images/54ddbd.png,fire_hydrant_8,165713,154358,living room,incongruent,hard,fire hydrant,106,141,262,572,102.96,57.32
+63b3ce,images/63b3ce.png,fire_hydrant_8,165713,154358,living room,incongruent,blended,fire hydrant,106,141,262,572,102.96,57.32
+c0498e,images/c0498e.png,motorcycle_1,18737,18737,unlabeled,original,none,motorcycle,256,161,590,406,157.53,73.32
+3581a2,images/3581a2.png,motorcycle_1,18737,138550,street,congruent,hard,motorcycle,300,98,634,343,91.66,69.74
+fbae7f,images/fbae7f.png,motorcycle_1,18737,138550,street,congruent,blended,motorcycle,300,98,634,343,91.66,69.74
+e74342,images/e74342.png,motorcycle_1,18737,419601,living room,incongruent,hard,motorcycle,304,126,638,371,97.57,67.23
+807cac,images/807cac.png,motorcycle_1,18737,419601,living room,incongruent,blended,motorcycle,304,126,638,371,97.57,67.23
+9276d9,images/9276d9.png,motorcycle_2,343934,343934,unlabeled,original,none,motorcycle,177,178,494,411,74.01,55.47
+115f2d,images/115f2d.png,motorcycle_2,343934,279278,street,congruent,hard,motorcycle,4,92,321,325,79.53,39.5
+b9194c,images/b9194c.png,motorcycle_2,343934,279278,street,congruent,blended,motorcycle,4,92,321,325,79.53,39.5
+0d0a5d,images/0d0a5d.png,motorcycle_2,343934,445658,kitchen,incongruent,hard,motorcycle,316,216,633,449,76.75,55.65
+6b18f8,images/6b18f8.png,motorcycle_2,343934,445658,kitchen,incongruent,blended,motorcycle,316,216,633,449,76.75,55.65
+585f1f,images/585f1f.png,motorcycle_3,454978,454978,unlabeled,original,none,motorcycle,127,215,235,372,92.14,44.21
+2eeebb,images/2eeebb.png,motorcycle_3,454978,434204,street,congruent,hard,motorcycle,508,18,616,175,43.49,35.55
+bd4f0d,images/bd4f0d.png,motorcycle_3,454978,434204,street,congruent,blended,motorcycle,508,18,616,175,43.49,35.55
+2c85bb,images/2c85bb.png,motorcycle_3,454978,344621,living room,incongruent,hard,motorcycle,48,124,156,281,172.34,57.64
+fe735e,images/fe735e.png,motorcycle_3,454978,344621,living room,incongruent,blended,motorcycle,48,124,156,281,172.34,57.64
+c2f529,images/c2f529.png,motorcycle_4,8211,8211,street,original,none,motorcycle,143,164,250,309,71.92,50.79
+66de14,images/66de14.png,motorcycle_4,8211,184324,street,congruent,hard,motorcycle,532,268,639,413,32.67,30.06
+4ed767,images/4ed767.png,motorcycle_4,8211,184324,street,congruent,blended,motorcycle,532,268,639,413,32.67,30.06
+a996ff,images/a996ff.png,motorcycle_4,8211,30213,kitchen,incongruent,hard,motorcycle,412,168,519,313,143.52,65.82
+540ce6,images/540ce6.png,motorcycle_4,8211,30213,kitchen,incongruent,blended,motorcycle,412,168,519,313,143.52,65.82
+135bee,images/135bee.png,motorcycle_5,402433,402433,unlabeled,original,none,motorcycle,141,18,359,168,42.81,42.98
+536a7a,images/536a7a.png,motorcycle_5,402433,338624,street,congruent,hard,motorcycle,4,131,222,281,166.42,54.5
+cfa0a9,images/cfa0a9.png,motorcycle_5,402433,338624,street,congruent,blended,motorcycle,4,131,222,281,166.42,54.5
+0bca53,images/0bca53.png,motorcycle_5,402433,139684,living room,incongruent,hard,motorcycle,0,137,218,287,130.95,58.17
+f7c3fb,images/f7c3fb.png,motorcycle_5,402433,139684,living room,incongruent,blended,motorcycle,0,137,218,287,130.95,58.17
+241207,images/241207.png,motorcycle_6,276284,276284,unlabeled,original,none,motorcycle,170,230,445,503,63.45,36.89
+0e0052,images/0e0052.png,motorcycle_6,276284,494188,street,congruent,hard,motorcycle,224,143,499,416,89.38,68.39
+956c5d,images/956c5d.png,motorcycle_6,276284,494188,street,congruent,blended,motorcycle,224,143,499,416,89.38,68.39
+6d9747,images/6d9747.png,motorcycle_6,276284,57238,kitchen,incongruent,hard,motorcycle,4,161,279,434,87.28,48.17
+658403,images/658403.png,motorcycle_6,276284,57238,kitchen,incongruent,blended,motorcycle,4,161,279,434,87.28,48.17
+5daf44,images/5daf44.png,motorcycle_7,149406,149406,unlabeled,original,none,motorcycle,88,366,487,597,121.86,47.8
+1860a8,images/1860a8.png,motorcycle_7,149406,323263,street,congruent,hard,motorcycle,240,320,639,551,102.61,50.0
+d0b074,images/d0b074.png,motorcycle_7,149406,323263,street,congruent,blended,motorcycle,240,320,639,551,102.61,50.0
+a5ccd6,images/a5ccd6.png,motorcycle_7,149406,36844,living room,incongruent,hard,motorcycle,240,305,639,536,53.65,54.1
+61476d,images/61476d.png,motorcycle_7,149406,36844,living room,incongruent,blended,motorcycle,240,305,639,536,53.65,54.1
+4bbf99,images/4bbf99.png,motorcycle_8,293245,293245,unlabeled,original,none,motorcycle,171,140,583,449,134.66,75.82
+f9b8c2,images/f9b8c2.png,motorcycle_8,293245,212573,street,congruent,hard,motorcycle,164,82,576,391,152.06,56.81
+61463a,images/61463a.png,motorcycle_8,293245,212573,street,congruent,blended,motorcycle,164,82,576,391,152.06,56.81
+df5108,images/df5108.png,motorcycle_8,293245,226984,kitchen,incongruent,hard,motorcycle,72,83,484,392,93.05,42.07
+ee7b8d,images/ee7b8d.png,motorcycle_8,293245,226984,kitchen,incongruent,blended,motorcycle,72,83,484,392,93.05,42.07
